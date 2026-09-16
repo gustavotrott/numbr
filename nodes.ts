@@ -7,14 +7,32 @@ import {
   findCurrencyInfo,
 } from './currencies'
 import {Markup} from './markup'
+import {aggregateKinds, constants} from './operators'
 import {Token} from './parser/lex'
 import {tokenToVariableName} from './parser/variables'
 import {Header, Nothing, Numbr, Percent, Result} from './results'
+import {resolveReference} from './shared'
 
 export type Context = {
   rates: CurrencyRates
-  answers: any[]
+  /** Results of the previous lines, indexed by line. */
+  answers: Result[]
+  /** Zero-based index of the line being evaluated. */
   line: number
+  /** Variables assigned on previous lines, keyed by lowercase name. */
+  vars: Map<string, Result>
+  /** Lines whose result came from an aggregate (`sum`, `avg`, …); they are skipped by later aggregates. */
+  aggregateLines: Set<number>
+}
+
+export function createContext(partial: Partial<Context> = {}): Context {
+  return {
+    rates: partial.rates || {} as CurrencyRates,
+    answers: partial.answers || [],
+    line: partial.line || 0,
+    vars: partial.vars || new Map(),
+    aggregateLines: partial.aggregateLines || new Set(),
+  }
 }
 
 export interface Node {
@@ -88,6 +106,7 @@ export class Value implements Node {
     if (/k$/.test(s)) multiplier = 1e3
     if (/M$/.test(s)) multiplier = 1e6
     if (s == '💯') s = '100'
+    if (constants[s.toLowerCase()] != undefined) s = constants[s.toLowerCase()]
 
     s = s.replace(/[\s,'_]/g, '')
       .replace(/k$/, '')
@@ -132,31 +151,65 @@ export class Percentage implements Node {
   }
 }
 
-export class Sum implements Node {
-  kind: 'sum' = 'sum'
+export class Aggregate implements Node {
+  kind: 'aggregate' = 'aggregate'
 
   constructor(
     public token: Token,
   ) {
   }
 
+  get name() {
+    return aggregateKinds[this.token.value.toLowerCase()] || 'sum'
+  }
+
+  /** Collects the numeric results above this line, up to the nearest header. */
+  collect(ctx: Context): Numbr[] {
+    let values: Numbr[] = []
+    for (let i = ctx.line - 1; i >= 0; i--) {
+      let a = ctx.answers[i]
+      if (a instanceof Header) break
+      if (ctx.aggregateLines.has(i)) continue
+      if (a instanceof Numbr) values.push(a)
+    }
+    return values.reverse()
+  }
+
   evaluate(ctx: Context): Result {
-    let {rates, answers, line} = ctx
-    let sum = new Numbr(Big(0))
-    for (let i = line - 1; i >= 0; i--) {
-      if (answers[i] instanceof Header) {
-        break
-      }
-      if (answers[i] == undefined || answers[i] instanceof Nothing) {
-        continue
-      }
-      if (answers[i] instanceof Numbr) {
-        sum = apply((x, y) => x.add(y), sum, answers[i], rates)
-      } else {
-        return new Nothing()
+    let values = this.collect(ctx)
+    let rates = ctx.rates
+    let name = this.name
+
+    if (name == 'count') {
+      return new Numbr(Big(values.length))
+    }
+    if (values.length == 0) {
+      return new Nothing()
+    }
+
+    let sum = values.reduce((acc, v) => apply((x, y) => x.add(y), acc, v, rates), new Numbr(Big(0)))
+    switch (name) {
+      case 'sum':
+        return sum
+      case 'avg':
+        return new Numbr(sum.value.div(values.length), sum.currency)
+      case 'min':
+        return values.reduce((acc, v) => apply((x, y) => x.lt(y) ? x : y, acc, v, rates))
+      case 'max':
+        return values.reduce((acc, v) => apply((x, y) => x.gt(y) ? x : y, acc, v, rates))
+      case 'median': {
+        let last = values[values.length - 1]
+        let converted = values
+          .map(v => apply((x, _y) => x, v, last, rates).value)
+          .sort((a, b) => a.cmp(b))
+        let mid = Math.floor(converted.length / 2)
+        let median = converted.length % 2 == 1
+          ? converted[mid]
+          : converted[mid - 1].add(converted[mid]).div(2)
+        return new Numbr(median, last.currency)
       }
     }
-    return sum
+    return new Nothing()
   }
 
   highlight() {
@@ -167,6 +220,57 @@ export class Sum implements Node {
 
   toString() {
     return this.token.value
+  }
+}
+
+export class FunctionCall implements Node {
+  kind: 'function' = 'function'
+
+  constructor(
+    public name: Token,
+    public arg: Node,
+  ) {
+  }
+
+  evaluate(ctx: Context): Result {
+    let a = this.arg.evaluate(ctx)
+    let fn = this.name.value.toLowerCase()
+    let compute = (v: Big): Big => {
+      switch (fn) {
+        case 'sqrt':
+          if (v.lt(0)) throw new Error('sqrt of a negative number.')
+          return v.sqrt()
+        case 'abs':
+          return v.abs()
+        case 'round':
+          return v.round(0, Big.roundHalfUp)
+        case 'floor':
+          return v.round(0, Big.roundDown)
+        case 'ceil':
+          return v.round(0, Big.roundUp)
+        case 'trunc':
+          return v.round(0, 0)
+      }
+      throw new Error(`Unknown function ${fn}.`)
+    }
+    if (a instanceof Numbr) {
+      return new Numbr(compute(a.value), a.currency)
+    }
+    if (a instanceof Percent) {
+      return new Percent(compute(a.value))
+    }
+    return new Nothing()
+  }
+
+  highlight() {
+    let markup: Markup = []
+    markup.push([this.name.start, this.name.end, 'function'])
+    markup.push(...this.arg.highlight())
+    return markup
+  }
+
+  toString() {
+    return `${this.name.value}(${this.arg.toString()})`
   }
 }
 
@@ -441,7 +545,7 @@ export class Assignment implements Node {
 
   evaluate(ctx: Context): Result {
     let a = this.node.evaluate(ctx)
-    globalThis[tokenToVariableName(this.variable)] = a
+    ctx.vars.set(tokenToVariableName(this.variable), a)
     return a
   }
 
@@ -454,7 +558,7 @@ export class Assignment implements Node {
   }
 
   toString() {
-    return `TODO ${this.op.value} ${this.node.toString()})`
+    return `(${this.variable.value} ${this.op.value} ${this.node.toString()})`
   }
 }
 
@@ -467,9 +571,9 @@ export class Variable implements Node {
   }
 
   evaluate(ctx: Context): Result {
-    let result = globalThis[tokenToVariableName(this.token)]
-    if (Number.isFinite(result)) {
-      return new Numbr(result)
+    let result = ctx.vars.get(tokenToVariableName(this.token))
+    if (result == undefined) {
+      throw new Error(`Variable "${this.token.value}" is not defined yet.`)
     }
     return result
   }
@@ -494,15 +598,16 @@ export class Reference implements Node {
   }
 
   evaluate(ctx: Context): Result {
-    return new Nothing()
+    return resolveReference(this.token.value, ctx.answers, ctx.line)
   }
 
   highlight() {
-    return []
+    let markup: Markup = []
+    markup.push([this.token.start, this.token.end, 'reference'])
+    return markup
   }
 
   toString() {
     return this.token.value
   }
 }
-

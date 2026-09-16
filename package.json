@@ -1,11 +1,12 @@
 {
-  "name": "@medv/numbr",
+  "name": "numbr-playground",
   "version": "1.0.0",
-  "description": "A smart calculator",
+  "description": "A smart calculator notepad with numbers and date/time modes",
   "main": "index.js",
   "scripts": {
     "test": "ava",
-    "serve": "npm run build:runtime && node -r ts-node/register server.ts",
+    "typecheck": "tsc --noEmit -p .",
+    "serve": "node scripts/dev-server.js",
     "build:runtime": "node scripts/build-runtime.js --outdir public",
     "build:static": "node scripts/build-static.js"
   },

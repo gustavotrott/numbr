@@ -9,7 +9,8 @@ import {
   Node,
   Percentage,
   Reference,
-  Sum,
+  Aggregate,
+  FunctionCall,
   Unary,
   Value,
   Variable
@@ -229,11 +230,27 @@ function number(p: Parser): Node {
     p.skip()
     return node
   }
-  if (p.is('operator', ...operators.sum)) {
-    let node = new Sum(p.current)
+  if (p.is('operator', ...operators.aggregate)) {
+    let node = new Aggregate(p.current)
     p.next()
     p.skip()
     return node
+  }
+  if (p.is('function')) {
+    let name = p.current
+    p.next()
+    if (p.is('bracket', '(')) {
+      p.next()
+      p.skip()
+      let arg = expression(p)
+      if (p.is('bracket', ')')) {
+        p.next()
+      }
+      p.skip()
+      return new FunctionCall(name, arg)
+    }
+    p.skip()
+    return new Nil()
   }
 
   // Looks like unexpected token. Let's eat and ignore it.

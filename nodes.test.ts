@@ -4,6 +4,7 @@ import {CurrencyCode, CurrencyRates} from './currencies'
 import {lex} from './parser/lex'
 import {parse} from './parser/parser'
 import * as Nodes from './nodes'
+import {createContext} from './nodes'
 import {Numbr, Percent, Result} from './results'
 
 function numbr(n: number, currency?: string): Numbr {
@@ -42,20 +43,24 @@ let cases: [string, Result][] = [
   ['3+3 of amount 100', numbr(6)],
   ['20% of 100%', new Percent(new Big(20))],
   ['5% of 100$', numbr(5, 'USD')],
+  ['sqrt(16) + 1', numbr(5)],
+  ['round(2.5) * abs(-2)', numbr(6)],
+  ['floor(2.7) + ceil(2.1)', numbr(5)],
+  ['pi * 2', numbr(6.283185307179586)],
+  ['10 + 5 // comment with 100', numbr(15)],
+  ['Price: 10:30 hmm', numbr(10)],
 ]
 
 for (let [expr, r] of cases) {
   test('evaluate ' + expr, t => {
     let [node,] = parse(lex(expr))
     t.deepEqual(
-      node.evaluate({
+      node.evaluate(createContext({
         rates: {
           'RUB': 1,
           'USD': 2,
         } as CurrencyRates,
-        answers: [],
-        line: 0,
-      }),
+      })),
       r
     )
   })
@@ -63,6 +68,7 @@ for (let [expr, r] of cases) {
 
 let nodes = Object.entries(Nodes)
 for (let [name, Node] of nodes) {
+  if (typeof Node != 'function' || !/^[A-Z]/.test(name)) continue
   test(`${name} has a kind`, t => {
     let node = new (Node as any)
     t.is(typeof node.kind, 'string')

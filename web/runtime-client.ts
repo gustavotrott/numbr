@@ -1,24 +1,33 @@
-import {evaluateText, formatPresets, defaultFormatKey, defaultRates, type FormatKey, type EvaluatedLine} from '../runtime'
+import {
+  defaultFormatKey,
+  defaultMode,
+  defaultRates,
+  evaluateText,
+  formatPresets,
+  type EvaluatedLine,
+  type FormatKey,
+  type Mode,
+} from '../runtime'
 
-type RuntimeAPI = {
-  evaluate: (text: string, formatKey: FormatKey) => EvaluatedLine[]
+export type RuntimeAPI = {
+  evaluate: (text: string, options?: { formatKey?: FormatKey, mode?: Mode, now?: Date }) => EvaluatedLine[]
   formatPresets: typeof formatPresets
   defaultFormatKey: FormatKey
+  defaultMode: Mode
 }
 
-declare const globalThis: typeof globalThis & { NumbrRuntime?: RuntimeAPI }
-
-const target: typeof globalThis & Window = typeof window !== 'undefined' ? window : globalThis
-
-target.NumbrRuntime = {
-  evaluate(text: string, formatKey: FormatKey) {
+const api: RuntimeAPI = {
+  evaluate(text, options = {}) {
     return evaluateText(text, {
-      formatKey,
+      formatKey: options.formatKey,
+      mode: options.mode,
+      now: options.now,
       rates: defaultRates,
     })
   },
   formatPresets,
   defaultFormatKey,
+  defaultMode,
 }
 
-export {}
+;(globalThis as any).NumbrRuntime = api

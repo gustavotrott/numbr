@@ -4,625 +4,223 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Numbr Playground</title>
-  <style>
-    :root {
-      font-family: "JetBrains Mono", "Fira Code", "Source Code Pro", Consolas, monospace;
-      color: #111827;
-      background: #f3f4f6;
-    }
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 32px 16px;
-    }
-    main {
-      width: min(1200px, 100%);
-      background: #fff;
-      border-radius: 20px;
-      padding: 36px;
-      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
-      display: flex;
-      flex-direction: column;
-      gap: 28px;
-    }
-    header h1 {
-      margin: 0 0 8px;
-      font-size: 2.4rem;
-    }
-    header p {
-      margin: 0;
-      color: #6b7280;
-      font-size: 1rem;
-    }
-    .workspace {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(240px, 34%);
-      background: #111;
-      /*border-radius: 16px;*/
-      overflow: hidden;
-      border: 1px solid #d1d5db;
-      background: #f8fafc;
-    }
-    .column {
-      display: flex;
-      flex-direction: column;
-      background: #fff;
-    }
-    .column + .column {
-      border-left: 1px solid #d1d5db;
-    }
-    .column-header {
-      padding: 16px 24px;
-      font-size: 0.85rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: #9ca3af;
-      border-bottom: 1px solid #e2e8f0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-    }
-    .format-selector {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.75rem;
-      letter-spacing: normal;
-      text-transform: none;
-      color: #6b7280;
-    }
-    .format-selector select {
-      font: inherit;
-      padding: 4px 8px;
-      border-radius: 6px;
-      border: 1px solid #d1d5db;
-      background: #fff;
-      color: #1f2937;
-    }
-    .editor-shell {
-      position: relative;
-      flex: 1;
-      min-height: 320px;
-      /*background: #f9fafb;*/
-    }
-    .editor-shell textarea,
-    .editor-shell pre {
-      position: absolute;
-      inset: 0;
-      padding: 0;
-      margin: 0;
-      font: inherit;
-      line-height: 1.6;
-      white-space: pre-wrap;
-      word-break: break-word;
-      tab-size: 4;
-    }
-    .editor-shell textarea {
-      border: none;
-      resize: none;
-      outline: none;
-      background: transparent;
-      color: transparent;
-      caret-color: #111827;
-      overflow: hidden;
-    }
-    .editor-shell textarea::selection {
-      background: rgba(37, 99, 235, 0.35);
-    }
-    .editor-shell pre {
-      overflow: hidden;
-      pointer-events: none;
-      color: #111827;
-    }
-    .hl-line, .result-row {
-      background-color: transparent;
-    }
-    .hl-line:nth-child(odd), .result-row:nth-child(odd) {
-      background-color: #ffffff;
-    }
-    .hl-line:nth-child(even), .result-row:nth-child(even) {
-      background-color: #f3f4f6;
-    }
-    .hl-line {
-      display: block;
-      min-height: 1.6em;
-      position: relative;
-    }
-    .hl-line::after {
-      content: "";
-    }
-    .hl-line.line-header {
-      color: #fbbf24;
-      font-weight: 700;
-      text-transform: uppercase;
-      /*letter-spacing: 0.08em;*/
-    }
-    .hl-line.line-description {
-      color: #9ca3af;
-      font-style: italic;
-    }
-    .hl-line.line-total {
-      color: #f472b6;
-      font-weight: 600;
-      /*padding-top: 8px;*/
-      border-top: 1px dashed rgba(148, 163, 184, 0.6);
-    }
-    .hl-line.line-total .token-operator {
-        color: #f472b6;
-        /*font-size: 1.05rem;*/
-    }
-
-    .token-header {
-      color: #fbbf24;
-      text-transform: uppercase;
-      /*letter-spacing: 0.08em;*/
-      font-weight: 700;
-    }
-    .token-description {
-      color: #9ca3af;
-      font-style: italic;
-    }
-    .token-number {
-      color: #60a5fa;
-    }
-    .token-operator {
-      color: #f97316;
-    }
-    .token-variable {
-      color: #34d399;
-    }
-    .token-currency {
-      color: #f472b6;
-    }
-    .token-exp {
-      color: #a855f7;
-    }
-    .token-warning {
-      background: rgba(251, 191, 36, 0.15);
-      border-radius: 4px;
-      color: #92400e;
-      padding: 0 2px;
-    }
-    .token-total {
-      color: #f472b6;
-      font-weight: 600;
-    }
-    .token-none {
-      color: inherit;
-    }
-    .results {
-      flex: 1;
-      background: #ffffff;
-      display: flex;
-      flex-direction: column;
-      font-family: inherit;
-    }
-    .result-rows {
-      flex: 1;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 0;
-    }
-    .result-row {
-      display: flex;
-      align-items: center;
-      color: #111827;
-      line-height: 1.6;
-      min-height: 1.6em;
-      padding: 0 24px;
-      position: relative;
-    }
-    .result-row.total {
-      color: #f472b6;
-      font-weight: 600;
-      border-top: 1px dashed rgba(148, 163, 184, 0.6);
-    }
-    .row-value {
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .row-value.header {
-      color: #fbbf24;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-    .row-value.description {
-      color: #9ca3af;
-      font-style: italic;
-    }
-    .row-value.error {
-      color: #ef4444;
-    }
-    .row-value.nothing {
-      color: #9ca3af;
-    }
-    .warning-list {
-      margin: 6px 0 0;
-      padding: 0;
-      list-style: none;
-      font-size: 0.8rem;
-      color: #f59e0b;
-    }
-    .warning-list li::before {
-      content: "⚠ ";
-    }
-    .status {
-      padding: 16px 24px;
-      border-top: 1px solid #e2e8f0;
-      font-size: 0.9rem;
-      color: #6b7280;
-      letter-spacing: 0.02em;
-    }
-    .status[data-state="loading"] {
-      color: #2563eb;
-    }
-    .status[data-state="error"] {
-      color: #ef4444;
-    }
-    @media (max-width: 960px) {
-      main {
-        padding: 28px 20px;
-      }
-      .workspace {
-        grid-template-columns: 1fr;
-      }
-      .column + .column {
-        border-left: none;
-        border-top: 1px solid #d1d5db;
-      }
-      .editor-shell {
-        min-height: 260px;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="./styles.css">
   <script src="./numbr.js"></script>
 </head>
 <body>
   <main>
-    <header>
-      <h1>Numbr Playground</h1>
-      <p>Notes on the left, answers on the right – calculated as you type.</p>
+    <header class="topbar">
+      <div class="brand">
+        <h1>Numbr</h1>
+        <span>notes and answers, side by side</span>
+      </div>
+      <div class="toolbar">
+        <label>Mode
+          <select id="mode">
+            <option value="numbers">Numbers</option>
+            <option value="datetime">Date &amp; time</option>
+          </select>
+        </label>
+        <label>Format
+          <select id="number-format">
+            <option value="dot-thousand">1,234.56 · mm/dd/yyyy</option>
+            <option value="comma-decimal">1.234,56 · dd/mm/yyyy</option>
+          </select>
+        </label>
+        <button id="theme" type="button" title="Theme">◐ Auto</button>
+        <button id="share" type="button" title="Copy a link to this document">Share</button>
+        <button id="help" type="button" class="primary" title="Help (Ctrl+/ or F1)">? Help</button>
+      </div>
     </header>
+
     <section class="workspace">
       <div class="column editor-column">
-        <div class="column-header">
-          Editor
-        </div>
+        <div class="column-header">Editor <span class="hint" id="editor-hint">Numbers mode</span></div>
         <div class="editor-shell">
-          <pre id="highlight" aria-hidden="true"></pre>
-          <textarea id="input" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+          <div class="gutter" id="gutter" aria-hidden="true"></div>
+          <div class="editor-body">
+            <pre id="highlight" aria-hidden="true"></pre>
+            <textarea id="input" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+          </div>
         </div>
       </div>
       <div class="column result-column">
-        <div class="column-header">Result</div>
-        <div class="results">
-          <div class="result-rows" id="results"></div>
-        </div>
+        <div class="column-header">Result <span class="hint">click to copy</span></div>
+        <div class="results" id="results"></div>
       </div>
     </section>
-    <label class="format-selector">
-      <span>Format</span>
-      <select id="number-format">
-        <option value="dot-thousand">1,234.56</option>
-        <option value="comma-decimal">1.234,56</option>
-      </select>
-    </label>
-    <div class="status" id="status" data-state="idle">Ready.</div>
+
+    <footer class="status">
+      <span id="status" data-state="idle">Loading…</span>
+      <span id="status-right"></span>
+    </footer>
   </main>
-  <script>
-    const input = document.getElementById('input');
-    const highlight = document.getElementById('highlight');
-    const editorShell = document.querySelector('.editor-shell');
-    const results = document.getElementById('results');
-    const status = document.getElementById('status');
-    const formatSelect = document.getElementById('number-format');
-    const isHttpProtocol = window.location.protocol === 'http:' || window.location.protocol === 'https:';
 
-    function getRuntime() {
-      return (typeof window.NumbrRuntime !== 'undefined' && window.NumbrRuntime) || (typeof globalThis !== 'undefined' && globalThis.NumbrRuntime);
-    }
+  <dialog id="help-dialog">
+    <div class="help-header">
+      <h2>Numbr help</h2>
+      <button id="help-close" type="button">Close <kbd>Esc</kbd></button>
+    </div>
+    <div class="help-body">
+      <nav>
+        <a href="#h-basics">Basics</a>
+        <a href="#h-numbers">Numbers</a>
+        <a href="#h-operators">Operators</a>
+        <a href="#h-percent">Percentages</a>
+        <a href="#h-currencies">Currencies</a>
+        <a href="#h-variables">Variables</a>
+        <a href="#h-references">References</a>
+        <a href="#h-aggregates">Aggregates</a>
+        <a href="#h-functions">Functions</a>
+        <a href="#h-datetime">Date &amp; time</a>
+        <a href="#h-shortcuts">Shortcuts</a>
+      </nav>
 
-    let debounceHandle = null;
-    let nextRequestId = 1;
-    let latestCompletedId = 0;
-    let lastLines = [];
+      <h3 id="h-basics">Basics</h3>
+      <p>Each line is evaluated on its own and its answer appears on the right. Words around the numbers are ignored, so you can write notes: <code>$500 for tickets + $70 for a taxi</code>.</p>
+      <table>
+        <tr><th>Syntax</th><th>Meaning</th></tr>
+        <tr><td><code># Title</code></td><td>Header. Aggregates (<code>sum</code>, <code>avg</code>, …) only look at lines below the nearest header.</td></tr>
+        <tr><td><code>Rent: 1200</code></td><td>Everything before the first colon is a description and is not evaluated.</td></tr>
+        <tr><td><code>: just a note</code></td><td>A line that starts with a colon is only a note.</td></tr>
+        <tr><td><code>// comment</code></td><td>Anything after <code>//</code> is ignored, at the start or end of a line.</td></tr>
+        <tr><td><code>name = expression</code></td><td>Assigns a variable (see below).</td></tr>
+      </table>
+      <p>The <strong>Mode</strong> selector switches between <strong>Numbers</strong> and <strong>Date &amp; time</strong>. Each mode keeps its own document. The <strong>Format</strong> selector picks the decimal separator and the date order (<code>mm/dd/yyyy</code> for <code>1,234.56</code>, <code>dd/mm/yyyy</code> for <code>1.234,56</code>).</p>
 
-    function escapeHtml(value) {
-      return value.replace(/[&<>"']/g, (ch) => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;',
-      }[ch]));
-    }
+      <h3 id="h-numbers">Numbers</h3>
+      <table>
+        <tr><th>Input</th><th>Value</th></tr>
+        <tr><td><code>0.5</code>, <code>.5</code></td><td>Decimals (use <code>0,5</code> in the <code>1.234,56</code> format).</td></tr>
+        <tr><td><code>1,000,000</code>, <code>1 000 000</code>, <code>1'000_000</code></td><td>Thousands separators are allowed.</td></tr>
+        <tr><td><code>1k</code>, <code>1.5M</code></td><td>Thousand and million suffixes.</td></tr>
+        <tr><td><code>pi</code></td><td>3.14159…</td></tr>
+      </table>
 
-    function buildLineHtml(text, segments, kind) {
-      const className = kind ? `hl-line line-${kind}` : 'hl-line';
-      if (!segments || segments.length === 0) {
-        const safe = text.length === 0 ? '&#8203;' : escapeHtml(text);
-        return `<span class="${className}">${safe}</span>`;
-      }
-      let html = '';
-      let cursor = 0;
-      const sorted = segments.slice().sort((a, b) => a.start - b.start || a.end - b.end);
-      for (const seg of sorted) {
-        const start = Math.max(0, Math.min(text.length, seg.start));
-        const end = Math.max(start, Math.min(text.length, seg.end));
-        if (start > cursor) {
-          html += escapeHtml(text.slice(cursor, start));
-        }
-        if (end > start) {
-          html += `<span class="token-${seg.tag}">${escapeHtml(text.slice(start, end))}</span>`;
-        }
-        cursor = Math.max(cursor, end);
-      }
-      if (cursor < text.length) {
-        html += escapeHtml(text.slice(cursor));
-      }
-      if (html.length === 0) {
-        html = '&#8203;';
-      }
-      return `<span class="${className}">${html}</span>`;
-    }
+      <h3 id="h-operators">Operators</h3>
+      <table>
+        <tr><th>Operator</th><th>Example</th></tr>
+        <tr><td><code>+</code> <code>-</code></td><td><code>10 + 5 - 2</code></td></tr>
+        <tr><td><code>*</code> <code>x</code> <code>×</code> <code>/</code></td><td><code>3 x 4 / 2</code></td></tr>
+        <tr><td><code>%</code> (modulus)</td><td><code>12 % 10</code> → 2</td></tr>
+        <tr><td><code>^</code> (power)</td><td><code>2 ^ 10</code> → 1,024</td></tr>
+        <tr><td><code>( )</code></td><td><code>(1 + 2) * 3</code></td></tr>
+      </table>
 
-    function renderHighlight(text, lineInfo = []) {
-      const lines = text.split(/\r?\n/);
-      const htmlLines = lines.map((line, index) => {
-        const info = lineInfo[index];
-        const segments = info?.highlight || [];
-        const lineKind = (info && (info.kind === 'header' || info.kind === 'description' || info.kind === 'total')) ? info.kind : undefined;
-        return buildLineHtml(line, segments, lineKind);
-      });
-      highlight.innerHTML = htmlLines.join('');
-      syncTextareaHeight();
-    }
+      <h3 id="h-percent">Percentages</h3>
+      <table>
+        <tr><th>Example</th><th>Result</th></tr>
+        <tr><td><code>100 + 25%</code></td><td>125</td></tr>
+        <tr><td><code>100 - 25%</code></td><td>75</td></tr>
+        <tr><td><code>25% of 100</code>, <code>100 * 25%</code></td><td>25</td></tr>
+        <tr><td><code>20% of 100%</code></td><td>20%</td></tr>
+      </table>
 
-    function renderLines(lineInfo = []) {
-      results.innerHTML = '';
-      lineInfo.forEach((line, index) => {
-        const row = document.createElement('div');
-        row.className = 'result-row';
-        if (line.kind === 'total') {
-          row.classList.add('total');
-        }
+      <h3 id="h-currencies">Currencies</h3>
+      <p>Use symbols (<code>$</code>, <code>€</code>, <code>£</code>, <code>¥</code>, <code>₽</code>, <code>₩</code>), words (<code>dollars</code>, <code>euros</code>) or ISO codes (<code>USD</code>, <code>BRL</code>, <code>BTC</code>). Convert with <code>in</code> or <code>to</code>: <code>20 CAD in USD</code>, <code>$100 + 50 EUR</code>, <code>1 btc in usd</code>.</p>
+      <p class="note">The playground ships with fixed sample exchange rates for a handful of currencies (USD, EUR, GBP, RUB, THB, BTC, ETH). Other codes are recognised but cannot be converted.</p>
 
-        const value = document.createElement('div');
-        value.className = `row-value ${line.kind || 'nothing'}`;
-        if (line.kind === 'header' || line.kind === 'description') {
-          value.textContent = line.result || '';
-        } else {
-          value.textContent = line.result || '';
-        }
+      <h3 id="h-variables">Variables</h3>
+      <p>Assign with <code>=</code>. Names are case-insensitive and may contain spaces and digits.</p>
+      <table>
+        <tr><td><code>iPhone 15 = $998</code></td><td rowspan="3"><code>Difference: iphone 15 - airpods pro</code> → 749.00 USD</td></tr>
+        <tr><td><code>AirPods Pro = $249</code></td></tr>
+        <tr><td><code>total = sum</code></td></tr>
+      </table>
 
-        if (line.warnings && line.warnings.length > 0) {
-          const list = document.createElement('ul');
-          list.className = 'warning-list';
-          line.warnings.forEach((warning) => {
-            const item = document.createElement('li');
-            item.textContent = `${warning.message} [${warning.start}, ${warning.end}]`;
-            list.appendChild(item);
-          });
-          value.appendChild(list);
-        }
+      <h3 id="h-references">References to other lines</h3>
+      <p>Every line can use the answer of a line above it. Line numbers are shown in the editor gutter.</p>
+      <table>
+        <tr><th>Reference</th><th>Meaning</th></tr>
+        <tr><td><code>prev</code></td><td>The nearest answer above (blank lines, headers and notes are skipped).<button class="try" data-mode="numbers" data-example="120 * 3&#10;prev + 15%">try</button></td></tr>
+        <tr><td><code>prev2</code>, <code>prev3</code>, …</td><td>Two, three… answers back.</td></tr>
+        <tr><td><code>line5</code></td><td>The answer of line 5 (must be above the current line).<button class="try" data-mode="numbers" data-example="10&#10;20&#10;line1 * line2">try</button></td></tr>
+      </table>
+      <p><code>lineN</code> references follow their target: insert or delete a line above it and every reference is renumbered automatically, so it keeps pointing at the same content. A renumbering is never a separate undo step: one undo reverts the edit and the renumbering it caused together. If the referenced line itself is deleted, the reference is left pointing at whatever took its place.</p>
+      <p>References work in both modes: <code>prev in minutes</code>, <code>line2 + 3 days</code>. Variables and references show their resolved value floating above them. Click any answer to copy it: pasting it back into the editor inserts a <code>lineN</code> reference, pasting elsewhere gives the plain value. <kbd>Alt</kbd>+<kbd>Enter</kbd> starts the next line with <code>prev</code>.</p>
 
-        row.appendChild(value);
-        results.appendChild(row);
-      });
+      <h3 id="h-aggregates">Aggregates (Numbers mode)</h3>
+      <p>Write one of these words on its own line to combine every numeric answer above it, up to the nearest <code># header</code>. Previous aggregate lines are skipped, so <code>sum</code> followed by <code>avg</code> works as expected. Currencies are converted to the last one seen.</p>
+      <table>
+        <tr><th>Word</th><th>Result</th></tr>
+        <tr><td><code>sum</code>, <code>total</code></td><td>Sum of the values above.<button class="try" data-mode="numbers" data-example="# Groceries&#10;Milk $3&#10;Eggs $2&#10;Flour $5&#10;total&#10;avg">try</button></td></tr>
+        <tr><td><code>avg</code>, <code>average</code>, <code>mean</code></td><td>Arithmetic mean.</td></tr>
+        <tr><td><code>count</code></td><td>How many values.</td></tr>
+        <tr><td><code>min</code>, <code>max</code></td><td>Smallest / largest value.</td></tr>
+        <tr><td><code>median</code></td><td>Middle value.</td></tr>
+      </table>
+      <p class="note">Aggregates can be combined: <code>sum * 12</code>, <code>total in eur</code>, <code>yearly = sum</code>.</p>
 
-      if (lineInfo.length === 0) {
-        const row = document.createElement('div');
-        row.className = 'result-row';
-        const value = document.createElement('div');
-        value.className = 'row-value nothing';
-        value.textContent = 'No input';
-        row.appendChild(value);
-        results.appendChild(row);
-      }
-    }
+      <h3 id="h-functions">Functions</h3>
+      <table>
+        <tr><th>Function</th><th>Example</th></tr>
+        <tr><td><code>sqrt(x)</code></td><td><code>sqrt(144)</code> → 12</td></tr>
+        <tr><td><code>abs(x)</code></td><td><code>abs(-5)</code> → 5</td></tr>
+        <tr><td><code>round(x)</code></td><td><code>round(2.5)</code> → 3</td></tr>
+        <tr><td><code>floor(x)</code>, <code>ceil(x)</code>, <code>trunc(x)</code></td><td><code>floor(2.9)</code> → 2, <code>ceil(2.1)</code> → 3</td></tr>
+      </table>
 
-    function syncTextareaHeight() {
-      input.style.height = 'auto';
-      highlight.style.height = 'auto';
-      const newHeight = Math.max(input.scrollHeight, 240);
-      input.style.height = `${newHeight}px`;
-      highlight.style.height = `${newHeight}px`;
-      editorShell.style.height = `${newHeight}px`;
-    }
+      <h3 id="h-datetime">Date &amp; time mode</h3>
+      <p>Switch <strong>Mode</strong> to <em>Date &amp; time</em>. Each line is a date, a time, a date with time, or a duration, and you combine them with <code>+</code>, <code>-</code>, <code>*</code> and <code>/</code> the way <code>strtotime</code> does in PHP. Aggregates are not available in this mode.</p>
 
-    async function evaluateNow(requestId, text, options = {}) {
-      const reason = options.reason || 'manual';
-      const message = options.message || (reason === 'hot' ? 'Hot reload…' : 'Calculating…');
-      const successMessage = options.successMessage || (reason === 'hot' ? 'Updated (hot reload).' : 'Updated.');
-      const runtime = getRuntime();
-      const hasRuntime = runtime && typeof runtime.evaluate === 'function';
-      if (hasRuntime) {
-        try {
-          status.dataset.state = 'loading';
-          status.textContent = message;
-          const lines = runtime.evaluate(text, formatSelect.value);
-          latestCompletedId = requestId;
-          lastLines = lines || [];
-          status.dataset.state = 'idle';
-          status.textContent = successMessage;
-          renderLines(lastLines);
-          renderHighlight(text, lastLines);
-        } catch (error) {
-          if (requestId < latestCompletedId) {
-            return;
-          }
-          status.dataset.state = 'error';
-          status.textContent = error instanceof Error ? error.message : 'Evaluation failed.';
-        }
-        return;
-      }
+      <h4>Dates</h4>
+      <table>
+        <tr><th>Input</th><th>Notes</th></tr>
+        <tr><td><code>20/10/1988</code>, <code>10/20/1988</code></td><td>Follows the Format setting: <code>dd/mm/yyyy</code> or <code>mm/dd/yyyy</code>. <code>20/10</code> means the current year; two-digit years are accepted.</td></tr>
+        <tr><td><code>1988-10-20</code></td><td>ISO format, always year first.</td></tr>
+        <tr><td><code>20 oct 1988</code>, <code>Oct 20, 1988</code>, <code>20 de outubro de 1988</code></td><td>Month names in English or Portuguese.</td></tr>
+        <tr><td><code>today</code>, <code>tomorrow</code>, <code>yesterday</code>, <code>now</code></td><td>Also <code>hoje</code>, <code>amanhã</code>, <code>ontem</code>, <code>agora</code>.<button class="try" data-mode="datetime" data-example="today&#10;tomorrow&#10;today - 900 days">try</button></td></tr>
+        <tr><td><code>monday</code> … <code>sunday</code></td><td>The next such day (today counts). <code>next friday</code> is strictly after today, <code>last friday</code> before.</td></tr>
+        <tr><td><code>next week</code>, <code>last month</code>, <code>next year</code></td><td>Today plus or minus one unit.</td></tr>
+        <tr><td><code>3 days ago</code>, <code>in 2 weeks</code></td><td>Relative to today (or to now when hours/minutes are involved).</td></tr>
+      </table>
 
-      if (!isHttpProtocol) {
-        return;
-      }
+      <h4>Times</h4>
+      <table>
+        <tr><th>Input</th><th>Notes</th></tr>
+        <tr><td><code>10:00</code>, <code>10:00:30</code>, <code>10h30</code></td><td>24-hour clock.</td></tr>
+        <tr><td><code>9am</code>, <code>10:30 pm</code></td><td>12-hour clock.</td></tr>
+        <tr><td><code>noon</code>, <code>midnight</code></td><td>12:00 and 00:00.</td></tr>
+        <tr><td><code>tomorrow at 9am</code>, <code>20/10/1988 10:00</code></td><td>A date followed by a time is a date &amp; time.</td></tr>
+      </table>
 
-      try {
-        status.dataset.state = 'loading';
-        status.textContent = message;
-        const response = await fetch('/evaluate', {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({ text, format: formatSelect.value })
-        });
-        if (requestId < latestCompletedId) {
-          return;
-        }
-        if (!response.ok) {
-          const message = await response.text();
-          status.dataset.state = 'error';
-          status.textContent = `Server error: ${message}`;
-          return;
-        }
-        const payload = await response.json();
-        latestCompletedId = requestId;
-        lastLines = payload.lines || [];
-        status.dataset.state = 'idle';
-        status.textContent = successMessage;
-        renderLines(lastLines);
-        renderHighlight(text, lastLines);
-      } catch (error) {
-        if (requestId < latestCompletedId) {
-          return;
-        }
-        status.dataset.state = 'error';
-        status.textContent = `Connection failed: ${error instanceof Error ? error.message : String(error)}`;
-      }
-    }
+      <h4>Durations</h4>
+      <p>A number followed by a unit. Several can be chained: <code>1 hour 30 minutes</code>, <code>2h 15m</code>. Units (English or Portuguese, singular or plural): <code>seconds</code>/<code>s</code>/<code>secs</code>/<code>segundos</code>, <code>minutes</code>/<code>m</code>/<code>min</code>, <code>hours</code>/<code>h</code>, <code>days</code>/<code>d</code>, <code>weeks</code>/<code>w</code>, <code>months</code>/<code>mo</code>, <code>years</code>/<code>y</code>.</p>
 
-    function scheduleEvaluation() {
-      const text = input.value;
-      renderHighlight(text, lastLines);
-      if (debounceHandle) {
-        clearTimeout(debounceHandle);
-      }
-      debounceHandle = setTimeout(() => {
-        const requestId = nextRequestId++;
-        evaluateNow(requestId, text);
-      }, 160);
-    }
+      <h4>Operations</h4>
+      <table>
+        <tr><th>Expression</th><th>Result</th></tr>
+        <tr><td><code>10:00 + 90 secs + 10 secs</code></td><td>10:01:40 (time + duration → time)<button class="try" data-mode="datetime" data-example="10:00 + 90 secs + 10 secs">try</button></td></tr>
+        <tr><td><code>23:00 + 2 hours</code></td><td>01:00 (+1 day)</td></tr>
+        <tr><td><code>17:45 - 09:15</code></td><td>8 hours 30 minutes (time − time → duration)</td></tr>
+        <tr><td><code>20/10/1988 + 10 days</code></td><td>30/10/1988 (Sun)</td></tr>
+        <tr><td><code>20/10/1988 - 20/11/1988</code></td><td>-31 days (date − date → duration)<button class="try" data-mode="datetime" data-example="20/10/1988 - 20/11/1988">try</button></td></tr>
+        <tr><td><code>31/01/2026 + 1 month</code></td><td>28/02/2026 (calendar months, the day is clamped)</td></tr>
+        <tr><td><code>today + 36 hours</code></td><td>Tomorrow at 12:00 (a date plus hours becomes a date &amp; time)</td></tr>
+        <tr><td><code>3 x 45 min</code>, <code>2 hours / 4</code></td><td>Durations can be multiplied and divided by numbers.</td></tr>
+        <tr><td><code>1 day - 1 hour</code></td><td>23 hours</td></tr>
+      </table>
 
-    input.addEventListener('input', scheduleEvaluation);
-    formatSelect.addEventListener('change', () => {
-      const selectedFormat = formatSelect.value;
-      try {
-        window.localStorage.setItem('numbr-format', selectedFormat);
-      } catch (error) {
-        console.warn('Unable to persist format preference', error);
-      }
-      const text = input.value;
-      const requestId = nextRequestId++;
-      evaluateNow(requestId, text, {
-        reason: 'manual',
-        message: 'Applying format…',
-        successMessage: 'Updated.'
-      });
-    });
+      <h4>Converting durations</h4>
+      <p>Add <code>in &lt;unit&gt;</code> at the end of a line: <code>90 minutes in hours</code> → 1.5 hours, <code>(20/11/1988 - 20/10/1988) in weeks</code> → 4.43 weeks, <code>17:45 - 09:15 in minutes</code> → 510 minutes, <code>prev in years</code>. Months and years are converted using average lengths (30.44 days and 365.24 days).</p>
 
-    function triggerHotReload(changePath) {
-      if (debounceHandle) {
-        clearTimeout(debounceHandle);
-        debounceHandle = null;
-      }
-      const text = input.value;
-      renderHighlight(text, lastLines);
-      const requestId = nextRequestId++;
-      const pathMessage = changePath ? `Hot reload… (${changePath})` : undefined;
-      evaluateNow(requestId, text, {
-        reason: 'hot',
-        message: pathMessage,
-      });
-    }
+      <h4>Variables and notes</h4>
+      <p>Variables and references work here too: <code>start = 09:00</code>, <code>end = start + 8 hours</code>, <code>end - start</code>. Words that are not recognised are ignored, so <code>Meeting: 10:00 + 90 min lunch</code> evaluates to 11:30.</p>
 
-    if (isHttpProtocol && 'EventSource' in window) {
-      const events = new EventSource('/events');
-      events.addEventListener('message', (event) => {
-        if (!event.data) {
-          triggerHotReload();
-          return;
-        }
-        try {
-          const payload = JSON.parse(event.data);
-          if (payload.type === 'change') {
-            triggerHotReload(payload.path);
-          }
-        } catch (error) {
-          triggerHotReload();
-        }
-      });
-    }
+      <h3 id="h-shortcuts">Shortcuts</h3>
+      <table>
+        <tr><td><kbd>Alt</kbd>+<kbd>Enter</kbd></td><td>Start the next line with <code>prev</code>, a live reference to this answer.</td></tr>
+        <tr><td><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>/</kbd> or <kbd>F1</kbd></td><td>Open or close this help.</td></tr>
+        <tr><td><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Z</kbd>, <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>Z</kbd></td><td>Undo and redo.</td></tr>
+        <tr><td><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>M</kbd></td><td>Switch between Numbers and Date &amp; time modes.</td></tr>
+        <tr><td><kbd>Tab</kbd></td><td>Insert two spaces.</td></tr>
+        <tr><td>Click an answer</td><td>Copy it. Pasting it back into the editor inserts a <code>lineN</code> reference that follows the answer; pasting elsewhere gives the plain value.</td></tr>
+        <tr><td>Share</td><td>Copy a link that contains the whole document, mode and format.</td></tr>
+      </table>
+      <p class="note">Documents, mode, format and theme are saved in your browser (localStorage). Nothing leaves your machine.</p>
+    </div>
+  </dialog>
 
-    window.addEventListener('resize', syncTextareaHeight);
-
-    try {
-      const storedFormat = window.localStorage.getItem('numbr-format');
-      if (storedFormat && formatSelect.querySelector(`option[value="${storedFormat}"]`)) {
-        formatSelect.value = storedFormat;
-      }
-    } catch (error) {
-      console.warn('Unable to restore format preference', error);
-    }
-
-    function loadLastDocument() {
-      try {
-        const stored = window.localStorage.getItem('numbr-document');
-        if (stored != null) {
-          return stored;
-        }
-      } catch (error) {
-        console.warn('Unable to restore document from storage', error);
-      }
-      return '';
-    }
-
-    function persistDocument(value) {
-      try {
-        window.localStorage.setItem('numbr-document', value);
-      } catch (error) {
-        console.warn('Unable to persist document', error);
-      }
-    }
-
-    input.value = loadLastDocument();
-    renderHighlight(input.value, lastLines);
-
-    if (!isHttpProtocol) {
-      let attempts = 0;
-      const maxAttempts = 80;
-      const poll = setInterval(() => {
-        attempts++;
-        const runtime = getRuntime();
-        if (runtime && typeof runtime.evaluate === 'function') {
-          clearInterval(poll);
-          status.dataset.state = 'idle';
-          scheduleEvaluation();
-          persistDocument(input.value);
-        } else if (attempts >= maxAttempts) {
-          clearInterval(poll);
-          status.dataset.state = 'error';
-          status.textContent = 'Offline bundle missing. Run `npm run build:runtime`.';
-        }
-      }, 50);
-    } else {
-      scheduleEvaluation();
-    }
-
-    input.addEventListener('input', () => {
-      persistDocument(input.value);
-    });
-  </script>
+  <script src="./app.js"></script>
 </body>
 </html>

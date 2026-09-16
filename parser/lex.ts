@@ -1,13 +1,15 @@
 import {currencySigns} from '../currencies'
-import {allOperators} from '../operators'
+import {allOperators, constants, functions, operators} from '../operators'
+import {findCommentStart, findDescriptionColon, isReferenceWord} from '../shared'
 import {findVars, Varname} from './variables'
 
-const EOF = '\u0003'
+const EOF = ''
 
 export type Kind = 'number'
   | 'percentage'
   | 'variable'
   | 'reference'
+  | 'function'
   | 'word'
   | 'operator'
   | 'bracket'
@@ -16,12 +18,15 @@ export type Kind = 'number'
 export type Token = { kind: Kind, value: string, start: number, end: number }
 
 export function lex(code: string, vars: Varname[] = []) {
-  let l = new Lexer(
-    Array.isArray(code) ? code : [...code],
-    findVars(code, vars),
-  )
+  let chars = [...code]
+  let comment = findCommentStart(chars)
+  if (comment != -1) {
+    chars = chars.slice(0, comment)
+  }
 
-  let colon = l.code.indexOf(':')
+  let l = new Lexer(chars, findVars(chars.join(''), vars))
+
+  let colon = findDescriptionColon(l.code)
   if (colon != -1) {
     l.start = l.end = colon + 1
   }
@@ -85,12 +90,44 @@ class Lexer {
   emit(tag: Kind) {
     let word = this.word()
     let lower = word.toLowerCase()
-    if (tag == 'word' && allOperators.has(lower)) {
-      tag = 'operator'
-      word = lower
+    if (tag == 'word') {
+      if (operators.aggregate.has(lower)) {
+        // Aggregates only make sense at the start of an expression
+        // (or right after `name =`), otherwise `min` / `count` are plain words.
+        if (this.onlyWordsSoFar()) {
+          tag = 'operator'
+          word = lower
+        }
+      } else if (allOperators.has(lower)) {
+        tag = 'operator'
+        word = lower
+      } else if (isReferenceWord(lower)) {
+        tag = 'reference'
+        word = lower
+      } else if (constants[lower] != undefined) {
+        tag = 'number'
+        word = lower
+      } else if (functions.has(lower) && this.peekNonSpace() == '(') {
+        tag = 'function'
+        word = lower
+      }
     }
     this.tokens.push({kind: tag, value: word, start: this.start, end: this.end})
     this.start = this.end
+  }
+
+  onlyWordsSoFar() {
+    let t = this.tokens
+    if (t.length >= 2 && t[0].kind == 'variable' && t[1].kind == 'operator' && t[1].value == '=') {
+      t = t.slice(2)
+    }
+    return t.every(token => token.kind == 'word')
+  }
+
+  peekNonSpace() {
+    let i = this.end
+    while (i < this.code.length && this.code[i] == ' ') i++
+    return i < this.code.length ? this.code[i] : EOF
   }
 
   drop() {
@@ -105,7 +142,7 @@ class Lexer {
     return false
   }
 
-  acceptRun(valid) {
+  acceptRun(valid: RegExp) {
     while (valid.test(this.next())) {
     }
     this.backup()
@@ -212,6 +249,10 @@ function word(l: Lexer) {
   while (isAlphabetic(l.next())) {
   }
   l.backup()
+  // `prev2`, `line10`: references may end with digits.
+  if (/^(prev|previous|line)$/i.test(l.word()) && /[0-9]/.test(l.peek())) {
+    l.acceptRun(/[0-9]/)
+  }
   l.emit('word')
   return root
 }
@@ -233,7 +274,6 @@ function scanNumber(l: Lexer) {
   l.accept(/[kM]/)
 }
 
-function isAlphabetic(r) {
+function isAlphabetic(r: string) {
   return r === '_' || /\p{Alphabetic}/u.test(r)
 }
-

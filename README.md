@@ -1,69 +1,91 @@
 # Numbr Playground
 
-This repository is a fork of [antonmedv/numbr](https://github.com/antonmedv/numbr) with a focus on providing a standalone playground for the Numbr language. You can run it locally with hot reload during development or export a fully static bundle that works entirely offline in a browser.
-
-##
+A fork of [antonmedv/numbr](https://github.com/antonmedv/numbr): a calculator
+that reads like a notepad. This playground adds line references (`prev`,
+`line3`), aggregates (`sum`, `avg`, `count`, `min`, `max`, `median`), math
+functions, comments, a **Date & time mode** (`today - 900 days`,
+`10:00 + 90 secs`, `20/10/1988 - 20/11/1988`), a built-in help panel, current
+line highlighting, dark mode and shareable links.
 
 Demo: https://gustavotrott.github.io/numbr/dist/
+
+See [DOCS.md](DOCS.md) for the full language reference (also available from
+the **Help** button inside the app).
 
 ## Requirements
 
 - Node.js 18+
 - npm
 
-Install dependencies once:
-
 ```bash
 npm install
 ```
 
-## Available Commands
+## Commands
 
 | Command | Description |
 | --- | --- |
-| `npm test` | Run the TypeScript test suite (AVA). |
-| `npm run build:runtime` | Bundle the evaluator into `public/numbr.js` for development. |
-| `npm run serve` | Build the runtime bundle and start the hot-reload server on `http://localhost:3000`. |
-| `npm run build:static` | Produce a self-contained `dist/` folder that you can open directly in a browser. |
+| `npm run serve` | Development server with hot reload on `http://localhost:3000`. |
+| `npm test` | Run the test suite (AVA). |
+| `npm run typecheck` | Type-check the project. |
+| `npm run build:runtime` | Bundle the evaluator into `public/numbr.js`. |
+| `npm run build:static` | Produce a self-contained `dist/` folder that works offline. |
+| `./deploy.sh` | Build `dist/` and publish it to GitHub Pages. |
 
-## Development Workflow
+## Development
 
-1. Install dependencies (`npm install`).
-2. Start the playground with hot reload:
+`npm run serve` serves `public/`, rebuilds `public/numbr.js` with esbuild
+whenever a source file changes and reloads open pages. The document you are
+editing is kept in `localStorage`, so reloads never lose your work.
 
-   ```bash
-   npm run serve
-   ```
+## Project layout
 
-   This command automatically bundles `public/numbr.js` and runs the development server with file watching. Open `http://localhost:3000` to start using the editor. Any edits to the codebase trigger hot reload in the browser.
+| Path | Purpose |
+| --- | --- |
+| `parser/`, `nodes.ts`, `operators.ts` | Lexer, parser and evaluator for the Numbers mode. |
+| `datetime/` | Lexer, evaluator and formatting for the Date & time mode. |
+| `runtime.ts` | Evaluates a whole document line by line for either mode. |
+| `format.ts` | Number formats (`1,234.56` / `1.234,56`) and date order. |
+| `shared.ts` | Helpers shared by both modes (descriptions, comments, `prev` / `lineN`). |
+| `web/runtime-client.ts` | Browser entry point that exposes `window.NumbrRuntime`. |
+| `public/` | The playground UI (`index.html`, `app.js`, `styles.css`). |
+| `scripts/` | Dev server and build scripts. |
 
-3. Run tests whenever you modify the evaluator:
+## Deploy
 
-   ```bash
-   npm test
-   ```
+```bash
+./deploy.sh
+```
 
-## Building a Static Bundle
+The script type-checks, runs the tests, rebuilds `dist/`, commits and pushes to
+the current branch, then waits until the site actually serves that build and
+prints the URL.
 
-You can generate an offline-friendly bundle that does not require any server-side code.
+| Flag | Effect |
+| --- | --- |
+| `-m "message"` | Commit message. |
+| `--only-dist` | Commit `dist/` alone, leaving source changes out. |
+| `--no-push` | Build and commit without pushing. |
+| `--skip-tests` | Skip the type check and the test suite. |
+| `-y` | Do not ask for confirmation. |
+
+The site is served from the repository itself, so GitHub Pages must be set to
+the `master` branch with the root folder. A `build.txt` file inside `dist/`
+holds a hash of the build, which is how the script tells whether the published
+site is already up to date. Running the deploy twice without changing anything
+creates no new commit.
+
+## Static build
 
 ```bash
 npm run build:static
 ```
 
-This command creates a `dist/` directory containing:
-
-- `index.html`
-- `numbr.js` (the bundled evaluator)
-- Additional static assets copied from `public/`
-
-Open `dist/index.html` directly in your browser (double-click or drag-and-drop into a tab). The runtime executes entirely in the browser and persists your number format preference and last edited document using `localStorage`.
-
-## Notes
-
-- The evaluator supports locale-aware input/output. Use the **Format** dropdown in the editor to switch between `1,234.56` and `1.234,56` styles. The choice is stored in `localStorage`.
-- When using the hot-reload server the page falls back to `/evaluate` while waiting for the runtime bundle. The static build relies solely on the bundled runtime and does not perform any network requests.
+`dist/` contains `index.html`, `app.js`, `styles.css` and a minified
+`numbr.js`. Open `dist/index.html` directly in a browser: everything runs
+locally and no network requests are made. Preferences (mode, number format,
+theme) and the documents of both modes are stored in `localStorage`.
 
 ## License
 
-The project inherits the MIT license from the original Numbr repository.
+MIT, inherited from the original Numbr repository.

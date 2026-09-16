@@ -4,8 +4,10 @@
     "module": "commonjs",
     "strict": true,
     "lib": [
-      "es2020"
+      "es2020",
+      "dom"
     ],
-    "noImplicitAny": false
+    "noImplicitAny": false,
+    "skipLibCheck": true
   }
 }

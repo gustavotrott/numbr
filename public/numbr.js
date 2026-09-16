@@ -1,5 +1,5 @@
 "use strict";
-var NumbrRuntime = (() => {
+(() => {
   var __create = Object.create;
   var __defProp = Object.defineProperty;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -17,15 +17,14 @@ var NumbrRuntime = (() => {
     }
     return to;
   };
-  var __toESM = (mod, isNodeMode, target2) => (target2 = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+  var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
     // If the importer is in node compatibility mode or this is not an ESM
     // file that has been converted to a CommonJS file using a Babel-
     // compatible transform (i.e. "__esModule" has not been set), then set
     // "default" to the CommonJS "module.exports" for node compatibility.
-    isNodeMode || !mod || !mod.__esModule ? __defProp(target2, "default", { value: mod, enumerable: true }) : target2,
+    isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
     mod
   ));
-  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
   // data/currencies.json
   var require_currencies = __commonJS({
@@ -1132,37 +1131,37 @@ var NumbrRuntime = (() => {
     "node_modules/big.js/big.js"(exports, module) {
       (function(GLOBAL) {
         "use strict";
-        var Big2, DP = 20, RM = 1, MAX_DP = 1e6, MAX_POWER = 1e6, NE = -7, PE = 21, STRICT = false, NAME = "[big.js] ", INVALID = NAME + "Invalid ", INVALID_DP = INVALID + "decimal places", INVALID_RM = INVALID + "rounding mode", DIV_BY_ZERO = NAME + "Division by zero", P = {}, UNDEFINED = void 0, NUMERIC = /^-?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i;
+        var Big4, DP = 20, RM = 1, MAX_DP = 1e6, MAX_POWER = 1e6, NE = -7, PE = 21, STRICT = false, NAME = "[big.js] ", INVALID = NAME + "Invalid ", INVALID_DP = INVALID + "decimal places", INVALID_RM = INVALID + "rounding mode", DIV_BY_ZERO = NAME + "Division by zero", P = {}, UNDEFINED = void 0, NUMERIC = /^-?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i;
         function _Big_() {
-          function Big3(n) {
+          function Big5(n) {
             var x = this;
-            if (!(x instanceof Big3)) return n === UNDEFINED ? _Big_() : new Big3(n);
-            if (n instanceof Big3) {
+            if (!(x instanceof Big5)) return n === UNDEFINED ? _Big_() : new Big5(n);
+            if (n instanceof Big5) {
               x.s = n.s;
               x.e = n.e;
               x.c = n.c.slice();
             } else {
               if (typeof n !== "string") {
-                if (Big3.strict === true) {
+                if (Big5.strict === true) {
                   throw TypeError(INVALID + "number");
                 }
                 n = n === 0 && 1 / n < 0 ? "-0" : String(n);
               }
               parse2(x, n);
             }
-            x.constructor = Big3;
+            x.constructor = Big5;
           }
-          Big3.prototype = P;
-          Big3.DP = DP;
-          Big3.RM = RM;
-          Big3.NE = NE;
-          Big3.PE = PE;
-          Big3.strict = STRICT;
-          Big3.roundDown = 0;
-          Big3.roundHalfUp = 1;
-          Big3.roundHalfEven = 2;
-          Big3.roundUp = 3;
-          return Big3;
+          Big5.prototype = P;
+          Big5.DP = DP;
+          Big5.RM = RM;
+          Big5.NE = NE;
+          Big5.PE = PE;
+          Big5.strict = STRICT;
+          Big5.roundDown = 0;
+          Big5.roundHalfUp = 1;
+          Big5.roundHalfEven = 2;
+          Big5.roundUp = 3;
+          return Big5;
         }
         function parse2(x, n) {
           var e, i, nl;
@@ -1257,7 +1256,7 @@ var NumbrRuntime = (() => {
           return k == l ? 0 : k > l ^ isneg ? 1 : -1;
         };
         P.div = function(y) {
-          var x = this, Big3 = x.constructor, a = x.c, b = (y = new Big3(y)).c, k = x.s == y.s ? 1 : -1, dp = Big3.DP;
+          var x = this, Big5 = x.constructor, a = x.c, b = (y = new Big5(y)).c, k = x.s == y.s ? 1 : -1, dp = Big5.DP;
           if (dp !== ~~dp || dp < 0 || dp > MAX_DP) {
             throw Error(INVALID_DP);
           }
@@ -1310,7 +1309,7 @@ var NumbrRuntime = (() => {
             q.e--;
             p--;
           }
-          if (qi > p) round(q, p, Big3.RM, r[0] !== UNDEFINED);
+          if (qi > p) round(q, p, Big5.RM, r[0] !== UNDEFINED);
           return q;
         };
         P.eq = function(y) {
@@ -1329,7 +1328,7 @@ var NumbrRuntime = (() => {
           return this.cmp(y) < 1;
         };
         P.minus = P.sub = function(y) {
-          var i, j, t, xlty, x = this, Big3 = x.constructor, a = x.s, b = (y = new Big3(y)).s;
+          var i, j, t, xlty, x = this, Big5 = x.constructor, a = x.s, b = (y = new Big5(y)).s;
           if (a != b) {
             y.s = -b;
             return x.plus(y);
@@ -1339,7 +1338,7 @@ var NumbrRuntime = (() => {
             if (yc[0]) {
               y.s = -b;
             } else if (xc[0]) {
-              y = new Big3(x);
+              y = new Big5(x);
             } else {
               y.s = 1;
             }
@@ -1394,7 +1393,7 @@ var NumbrRuntime = (() => {
           return y;
         };
         P.mod = function(y) {
-          var ygtx, x = this, Big3 = x.constructor, a = x.s, b = (y = new Big3(y)).s;
+          var ygtx, x = this, Big5 = x.constructor, a = x.s, b = (y = new Big5(y)).s;
           if (!y.c[0]) {
             throw Error(DIV_BY_ZERO);
           }
@@ -1402,18 +1401,18 @@ var NumbrRuntime = (() => {
           ygtx = y.cmp(x) == 1;
           x.s = a;
           y.s = b;
-          if (ygtx) return new Big3(x);
-          a = Big3.DP;
-          b = Big3.RM;
-          Big3.DP = Big3.RM = 0;
+          if (ygtx) return new Big5(x);
+          a = Big5.DP;
+          b = Big5.RM;
+          Big5.DP = Big5.RM = 0;
           x = x.div(y);
-          Big3.DP = a;
-          Big3.RM = b;
+          Big5.DP = a;
+          Big5.RM = b;
           return this.minus(x.times(y));
         };
         P.plus = P.add = function(y) {
-          var e, k, t, x = this, Big3 = x.constructor;
-          y = new Big3(y);
+          var e, k, t, x = this, Big5 = x.constructor;
+          y = new Big5(y);
           if (x.s != y.s) {
             y.s = -y.s;
             return x.minus(y);
@@ -1422,7 +1421,7 @@ var NumbrRuntime = (() => {
           if (!xc[0] || !yc[0]) {
             if (!yc[0]) {
               if (xc[0]) {
-                y = new Big3(x);
+                y = new Big5(x);
               } else {
                 y.s = x.s;
               }
@@ -1486,8 +1485,8 @@ var NumbrRuntime = (() => {
           return round(new this.constructor(this), dp + this.e + 1, rm);
         };
         P.sqrt = function() {
-          var r, c, t, x = this, Big3 = x.constructor, s = x.s, e = x.e, half = new Big3("0.5");
-          if (!x.c[0]) return new Big3(x);
+          var r, c, t, x = this, Big5 = x.constructor, s = x.s, e = x.e, half = new Big5("0.5");
+          if (!x.c[0]) return new Big5(x);
           if (s < 0) {
             throw Error(NAME + "No square root");
           }
@@ -1497,19 +1496,19 @@ var NumbrRuntime = (() => {
             if (!(c.length + e & 1)) c += "0";
             s = Math.sqrt(c);
             e = ((e + 1) / 2 | 0) - (e < 0 || e & 1);
-            r = new Big3((s == 1 / 0 ? "5e" : (s = s.toExponential()).slice(0, s.indexOf("e") + 1)) + e);
+            r = new Big5((s == 1 / 0 ? "5e" : (s = s.toExponential()).slice(0, s.indexOf("e") + 1)) + e);
           } else {
-            r = new Big3(s + "");
+            r = new Big5(s + "");
           }
-          e = r.e + (Big3.DP += 4);
+          e = r.e + (Big5.DP += 4);
           do {
             t = r;
             r = half.times(t.plus(x.div(t)));
           } while (t.c.slice(0, e).join("") !== r.c.slice(0, e).join(""));
-          return round(r, (Big3.DP -= 4) + r.e + 1, Big3.RM);
+          return round(r, (Big5.DP -= 4) + r.e + 1, Big5.RM);
         };
         P.times = P.mul = function(y) {
-          var c, x = this, Big3 = x.constructor, xc = x.c, yc = (y = new Big3(y)).c, a = xc.length, b = yc.length, i = x.e, j = y.e;
+          var c, x = this, Big5 = x.constructor, xc = x.c, yc = (y = new Big5(y)).c, a = xc.length, b = yc.length, i = x.e, j = y.e;
           y.s = x.s == y.s ? 1 : -1;
           if (!xc[0] || !yc[0]) {
             y.c = [y.e = 0];
@@ -1563,8 +1562,8 @@ var NumbrRuntime = (() => {
           return stringify(x, false, !!n);
         };
         P.toJSON = P.toString = function() {
-          var x = this, Big3 = x.constructor;
-          return stringify(x, x.e <= Big3.NE || x.e >= Big3.PE, !!x.c[0]);
+          var x = this, Big5 = x.constructor;
+          return stringify(x, x.e <= Big5.NE || x.e >= Big5.PE, !!x.c[0]);
         };
         P.toNumber = function() {
           var n = Number(stringify(this, true, true));
@@ -1574,40 +1573,37 @@ var NumbrRuntime = (() => {
           return n;
         };
         P.toPrecision = function(sd, rm) {
-          var x = this, Big3 = x.constructor, n = x.c[0];
+          var x = this, Big5 = x.constructor, n = x.c[0];
           if (sd !== UNDEFINED) {
             if (sd !== ~~sd || sd < 1 || sd > MAX_DP) {
               throw Error(INVALID + "precision");
             }
-            x = round(new Big3(x), sd, rm);
+            x = round(new Big5(x), sd, rm);
             for (; x.c.length < sd; ) x.c.push(0);
           }
-          return stringify(x, sd <= x.e || x.e <= Big3.NE || x.e >= Big3.PE, !!n);
+          return stringify(x, sd <= x.e || x.e <= Big5.NE || x.e >= Big5.PE, !!n);
         };
         P.valueOf = function() {
-          var x = this, Big3 = x.constructor;
-          if (Big3.strict === true) {
+          var x = this, Big5 = x.constructor;
+          if (Big5.strict === true) {
             throw Error(NAME + "valueOf disallowed");
           }
-          return stringify(x, x.e <= Big3.NE || x.e >= Big3.PE, true);
+          return stringify(x, x.e <= Big5.NE || x.e >= Big5.PE, true);
         };
-        Big2 = _Big_();
-        Big2["default"] = Big2.Big = Big2;
+        Big4 = _Big_();
+        Big4["default"] = Big4.Big = Big4;
         if (typeof define === "function" && define.amd) {
           define(function() {
-            return Big2;
+            return Big4;
           });
         } else if (typeof module !== "undefined" && module.exports) {
-          module.exports = Big2;
+          module.exports = Big4;
         } else {
-          GLOBAL.Big = Big2;
+          GLOBAL.Big = Big4;
         }
       })(exports);
     }
   });
-
-  // web/runtime-client.ts
-  var runtime_client_exports = {};
 
   // currencies.ts
   var currencies = require_currencies();
@@ -1655,21 +1651,8 @@ var NumbrRuntime = (() => {
     return currencies[code] || cryptoCurrencies[code] || void 0;
   }
 
-  // operators.ts
-  var operators = {
-    addition: /* @__PURE__ */ new Set(["+", "-", "\u2212"]),
-    multiplication: /* @__PURE__ */ new Set(["*", "x", "\u0445", "\xD7", "/", "%"]),
-    into: /* @__PURE__ */ new Set(["in", "to", "\u0432"]),
-    of: /* @__PURE__ */ new Set(["of", "\u043E\u0442"]),
-    sum: /* @__PURE__ */ new Set(["sum", "total"])
-  };
-  var allOperators = /* @__PURE__ */ new Set();
-  for (let s of Object.values(operators))
-    for (let op of s)
-      allOperators.add(op);
-
-  // nodes.ts
-  var import_big = __toESM(require_big());
+  // datetime/engine.ts
+  var import_big2 = __toESM(require_big());
 
   // results.ts
   var Nothing = class {
@@ -1703,6 +1686,104 @@ var NumbrRuntime = (() => {
     }
   };
 
+  // operators.ts
+  var operators = {
+    addition: /* @__PURE__ */ new Set(["+", "-", "\u2212"]),
+    multiplication: /* @__PURE__ */ new Set(["*", "x", "\u0445", "\xD7", "/", "%"]),
+    into: /* @__PURE__ */ new Set(["in", "to", "\u0432"]),
+    of: /* @__PURE__ */ new Set(["of", "\u043E\u0442"]),
+    aggregate: /* @__PURE__ */ new Set([
+      "sum",
+      "total",
+      "avg",
+      "average",
+      "mean",
+      "count",
+      "min",
+      "minimum",
+      "max",
+      "maximum",
+      "median"
+    ])
+  };
+  var aggregateKinds = {
+    sum: "sum",
+    total: "sum",
+    avg: "avg",
+    average: "avg",
+    mean: "avg",
+    count: "count",
+    min: "min",
+    minimum: "min",
+    max: "max",
+    maximum: "max",
+    median: "median"
+  };
+  var functions = /* @__PURE__ */ new Set(["sqrt", "abs", "round", "floor", "ceil", "trunc"]);
+  var constants = {
+    pi: "3.141592653589793"
+  };
+  var allOperators = /* @__PURE__ */ new Set();
+  for (let s of Object.values(operators))
+    for (let op of s)
+      allOperators.add(op);
+  var referencePattern = /^(prev|previous|line)(\d*)$/i;
+
+  // shared.ts
+  function findDescriptionColon(chars) {
+    for (let i = 0; i < chars.length; i++) {
+      if (chars[i] != ":") continue;
+      let prev = chars[i - 1];
+      let next = chars[i + 1];
+      if (isDigit(prev) && isDigit(next)) continue;
+      return i;
+    }
+    return -1;
+  }
+  function findCommentStart(chars) {
+    for (let i = 0; i < chars.length - 1; i++) {
+      if (chars[i] == "/" && chars[i + 1] == "/") return i;
+    }
+    return -1;
+  }
+  function isDigit(ch) {
+    return ch != void 0 && ch >= "0" && ch <= "9";
+  }
+  function isReferenceWord(word2) {
+    return referencePattern.test(word2);
+  }
+  function resolveReference(word2, answers, line2) {
+    let m = referencePattern.exec(word2);
+    if (!m) throw new Error(`Unknown reference "${word2}".`);
+    let base = m[1].toLowerCase();
+    let n = m[2] == "" ? 1 : parseInt(m[2], 10);
+    if (base == "line") {
+      if (m[2] == "") throw new Error("Use lineN, e.g. line3, to reference a line.");
+      if (n < 1 || n > line2) {
+        throw new Error(`line${n} must reference a line above the current one (line ${line2 + 1}).`);
+      }
+      return valueOf(answers[n - 1], `line${n}`);
+    }
+    if (n < 1) throw new Error("prev must be followed by a positive number.");
+    let remaining = n;
+    for (let i = line2 - 1; i >= 0; i--) {
+      let a = answers[i];
+      if (a == void 0 || a instanceof Nothing || a instanceof Header) continue;
+      remaining--;
+      if (remaining == 0) return a;
+    }
+    throw new Error(`There is no result ${n} line${n == 1 ? "" : "s"} above.`);
+  }
+  function valueOf(result, name) {
+    if (result == void 0 || result instanceof Nothing || result instanceof Header) {
+      throw new Error(`${name} has no value.`);
+    }
+    return result;
+  }
+
+  // nodes.ts
+  var import_big = __toESM(require_big());
+
   // apply.ts
   function apply(op, x, y, rates) {
     if (x.currency == void 0 || y.currency == void 0) {
@@ -1718,6 +1799,15 @@ var NumbrRuntime = (() => {
   }
 
   // nodes.ts
+  function createContext(partial = {}) {
+    return {
+      rates: partial.rates || {},
+      answers: partial.answers || [],
+      line: partial.line || 0,
+      vars: partial.vars || /* @__PURE__ */ new Map(),
+      aggregateLines: partial.aggregateLines || /* @__PURE__ */ new Set()
+    };
+  }
   var Currency = class {
     constructor(token) {
       this.token = token;
@@ -1769,6 +1859,7 @@ var NumbrRuntime = (() => {
       if (/k$/.test(s)) multiplier = 1e3;
       if (/M$/.test(s)) multiplier = 1e6;
       if (s == "\u{1F4AF}") s = "100";
+      if (constants[s.toLowerCase()] != void 0) s = constants[s.toLowerCase()];
       s = s.replace(/[\s,'_]/g, "").replace(/k$/, "").replace(/M$/, "");
       return new Numbr((0, import_big.default)(s).mul(multiplier), this.currency?.toCurrencyCode());
     }
@@ -1801,28 +1892,54 @@ var NumbrRuntime = (() => {
       return this.value.value;
     }
   };
-  var Sum = class {
+  var Aggregate = class {
     constructor(token) {
       this.token = token;
-      this.kind = "sum";
+      this.kind = "aggregate";
+    }
+    get name() {
+      return aggregateKinds[this.token.value.toLowerCase()] || "sum";
+    }
+    /** Collects the numeric results above this line, up to the nearest header. */
+    collect(ctx) {
+      let values = [];
+      for (let i = ctx.line - 1; i >= 0; i--) {
+        let a = ctx.answers[i];
+        if (a instanceof Header) break;
+        if (ctx.aggregateLines.has(i)) continue;
+        if (a instanceof Numbr) values.push(a);
+      }
+      return values.reverse();
     }
     evaluate(ctx) {
-      let { rates, answers, line } = ctx;
-      let sum = new Numbr((0, import_big.default)(0));
-      for (let i = line - 1; i >= 0; i--) {
-        if (answers[i] instanceof Header) {
-          break;
-        }
-        if (answers[i] == void 0 || answers[i] instanceof Nothing) {
-          continue;
-        }
-        if (answers[i] instanceof Numbr) {
-          sum = apply((x, y) => x.add(y), sum, answers[i], rates);
-        } else {
-          return new Nothing();
+      let values = this.collect(ctx);
+      let rates = ctx.rates;
+      let name = this.name;
+      if (name == "count") {
+        return new Numbr((0, import_big.default)(values.length));
+      }
+      if (values.length == 0) {
+        return new Nothing();
+      }
+      let sum = values.reduce((acc, v) => apply((x, y) => x.add(y), acc, v, rates), new Numbr((0, import_big.default)(0)));
+      switch (name) {
+        case "sum":
+          return sum;
+        case "avg":
+          return new Numbr(sum.value.div(values.length), sum.currency);
+        case "min":
+          return values.reduce((acc, v) => apply((x, y) => x.lt(y) ? x : y, acc, v, rates));
+        case "max":
+          return values.reduce((acc, v) => apply((x, y) => x.gt(y) ? x : y, acc, v, rates));
+        case "median": {
+          let last = values[values.length - 1];
+          let converted = values.map((v) => apply((x, _y) => x, v, last, rates).value).sort((a, b) => a.cmp(b));
+          let mid = Math.floor(converted.length / 2);
+          let median = converted.length % 2 == 1 ? converted[mid] : converted[mid - 1].add(converted[mid]).div(2);
+          return new Numbr(median, last.currency);
         }
       }
-      return sum;
+      return new Nothing();
     }
     highlight() {
       let markup = [];
@@ -1831,6 +1948,51 @@ var NumbrRuntime = (() => {
     }
     toString() {
       return this.token.value;
+    }
+  };
+  var FunctionCall = class {
+    constructor(name, arg) {
+      this.name = name;
+      this.arg = arg;
+      this.kind = "function";
+    }
+    evaluate(ctx) {
+      let a = this.arg.evaluate(ctx);
+      let fn = this.name.value.toLowerCase();
+      let compute = (v) => {
+        switch (fn) {
+          case "sqrt":
+            if (v.lt(0)) throw new Error("sqrt of a negative number.");
+            return v.sqrt();
+          case "abs":
+            return v.abs();
+          case "round":
+            return v.round(0, import_big.default.roundHalfUp);
+          case "floor":
+            return v.round(0, import_big.default.roundDown);
+          case "ceil":
+            return v.round(0, import_big.default.roundUp);
+          case "trunc":
+            return v.round(0, 0);
+        }
+        throw new Error(`Unknown function ${fn}.`);
+      };
+      if (a instanceof Numbr) {
+        return new Numbr(compute(a.value), a.currency);
+      }
+      if (a instanceof Percent) {
+        return new Percent(compute(a.value));
+      }
+      return new Nothing();
+    }
+    highlight() {
+      let markup = [];
+      markup.push([this.name.start, this.name.end, "function"]);
+      markup.push(...this.arg.highlight());
+      return markup;
+    }
+    toString() {
+      return `${this.name.value}(${this.arg.toString()})`;
     }
   };
   var Unary = class {
@@ -2062,7 +2224,7 @@ var NumbrRuntime = (() => {
     }
     evaluate(ctx) {
       let a = this.node.evaluate(ctx);
-      globalThis[tokenToVariableName(this.variable)] = a;
+      ctx.vars.set(tokenToVariableName(this.variable), a);
       return a;
     }
     highlight() {
@@ -2073,7 +2235,7 @@ var NumbrRuntime = (() => {
       return markup;
     }
     toString() {
-      return `TODO ${this.op.value} ${this.node.toString()})`;
+      return `(${this.variable.value} ${this.op.value} ${this.node.toString()})`;
     }
   };
   var Variable = class {
@@ -2082,9 +2244,9 @@ var NumbrRuntime = (() => {
       this.kind = "variable";
     }
     evaluate(ctx) {
-      let result = globalThis[tokenToVariableName(this.token)];
-      if (Number.isFinite(result)) {
-        return new Numbr(result);
+      let result = ctx.vars.get(tokenToVariableName(this.token));
+      if (result == void 0) {
+        throw new Error(`Variable "${this.token.value}" is not defined yet.`);
       }
       return result;
     }
@@ -2103,10 +2265,12 @@ var NumbrRuntime = (() => {
       this.kind = "reference";
     }
     evaluate(ctx) {
-      return new Nothing();
+      return resolveReference(this.token.value, ctx.answers, ctx.line);
     }
     highlight() {
-      return [];
+      let markup = [];
+      markup.push([this.token.start, this.token.end, "reference"]);
+      return markup;
     }
     toString() {
       return this.token.value;
@@ -2116,11 +2280,6 @@ var NumbrRuntime = (() => {
   // parser/variables.ts
   function tokenToVariableName(t) {
     return t.value.toLowerCase();
-  }
-  function updateVars(vars, node) {
-    if (node instanceof Assignment) {
-      vars.push(tokenToVariableName(node.variable));
-    }
   }
   function findVars(code, vars) {
     let map = /* @__PURE__ */ new Map();
@@ -2134,14 +2293,946 @@ var NumbrRuntime = (() => {
     return map;
   }
 
+  // datetime/values.ts
+  var SECONDS_PER_MINUTE = 60;
+  var SECONDS_PER_HOUR = 3600;
+  var SECONDS_PER_DAY = 86400;
+  var SECONDS_PER_WEEK = 7 * SECONDS_PER_DAY;
+  var DateValue = class _DateValue {
+    constructor(year, month2, day) {
+      this.year = year;
+      this.month = month2;
+      this.day = day;
+      this.kind = "date";
+    }
+    /** Days since the Unix epoch, computed in UTC so DST never interferes. */
+    get epochDays() {
+      return Math.round(Date.UTC(this.year, this.month - 1, this.day) / 1e3 / SECONDS_PER_DAY);
+    }
+    /** 0 = Sunday … 6 = Saturday. */
+    get weekday() {
+      return new Date(Date.UTC(this.year, this.month - 1, this.day)).getUTCDay();
+    }
+    static fromEpochDays(days) {
+      let d = new Date(days * SECONDS_PER_DAY * 1e3);
+      return new _DateValue(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
+    }
+    static fromDate(d) {
+      return new _DateValue(d.getFullYear(), d.getMonth() + 1, d.getDate());
+    }
+    addMonths(months) {
+      let total = this.year * 12 + (this.month - 1) + months;
+      let year = Math.floor(total / 12);
+      let month2 = total - year * 12 + 1;
+      let day = Math.min(this.day, daysInMonth(year, month2));
+      return new _DateValue(year, month2, day);
+    }
+    addDays(days) {
+      return _DateValue.fromEpochDays(this.epochDays + days);
+    }
+    withTime(seconds) {
+      return new DateTimeValue(this.year, this.month, this.day, seconds);
+    }
+  };
+  var TimeValue = class _TimeValue {
+    constructor(seconds, dayOffset = 0) {
+      this.seconds = seconds;
+      this.dayOffset = dayOffset;
+      this.kind = "time";
+    }
+    static fromDate(d) {
+      return new _TimeValue(d.getHours() * SECONDS_PER_HOUR + d.getMinutes() * SECONDS_PER_MINUTE + d.getSeconds());
+    }
+    static normalized(seconds) {
+      let dayOffset = Math.floor(seconds / SECONDS_PER_DAY);
+      return new _TimeValue(seconds - dayOffset * SECONDS_PER_DAY, dayOffset);
+    }
+  };
+  var DateTimeValue = class _DateTimeValue {
+    constructor(year, month2, day, seconds) {
+      this.year = year;
+      this.month = month2;
+      this.day = day;
+      this.seconds = seconds;
+      this.kind = "datetime";
+    }
+    get date() {
+      return new DateValue(this.year, this.month, this.day);
+    }
+    get time() {
+      return new TimeValue(this.seconds);
+    }
+    /** Seconds since the Unix epoch (UTC arithmetic, DST-free). */
+    get epochSeconds() {
+      return this.date.epochDays * SECONDS_PER_DAY + this.seconds;
+    }
+    static fromEpochSeconds(seconds) {
+      let days = Math.floor(seconds / SECONDS_PER_DAY);
+      let date = DateValue.fromEpochDays(days);
+      return date.withTime(seconds - days * SECONDS_PER_DAY);
+    }
+    static fromDate(d) {
+      return DateValue.fromDate(d).withTime(TimeValue.fromDate(d).seconds);
+    }
+    addMonths(months) {
+      return this.date.addMonths(months).withTime(this.seconds);
+    }
+    addSeconds(seconds) {
+      return _DateTimeValue.fromEpochSeconds(this.epochSeconds + seconds);
+    }
+  };
+  var unitSeconds = {
+    second: 1,
+    minute: SECONDS_PER_MINUTE,
+    hour: SECONDS_PER_HOUR,
+    day: SECONDS_PER_DAY,
+    week: SECONDS_PER_WEEK
+  };
+  var AVERAGE_DAYS_PER_MONTH = 30.436875;
+  var AVERAGE_DAYS_PER_YEAR = 365.2425;
+  var Duration = class _Duration {
+    constructor(months, seconds, unit2) {
+      this.months = months;
+      this.seconds = seconds;
+      this.unit = unit2;
+      this.kind = "duration";
+    }
+    static of(amount, unit2) {
+      if (unit2 == "month") return new _Duration(amount, 0);
+      if (unit2 == "year") return new _Duration(amount * 12, 0);
+      return new _Duration(0, amount * unitSeconds[unit2]);
+    }
+    get isZero() {
+      return this.months == 0 && this.seconds == 0;
+    }
+    /** True when the span is a whole number of days (no hours/minutes/seconds). */
+    get isWholeDays() {
+      return this.seconds % SECONDS_PER_DAY == 0;
+    }
+    add(other) {
+      return new _Duration(this.months + other.months, this.seconds + other.seconds, this.unit || other.unit);
+    }
+    negate() {
+      return new _Duration(-this.months, -this.seconds, this.unit);
+    }
+    scale(factor) {
+      return new _Duration(this.months * factor, this.seconds * factor, this.unit);
+    }
+    /** Approximate total in seconds, using average month length. */
+    get approximateSeconds() {
+      return this.months * AVERAGE_DAYS_PER_MONTH * SECONDS_PER_DAY + this.seconds;
+    }
+    /** Amount expressed in `unit` (approximate for months/years when seconds are involved and vice versa). */
+    amountIn(unit2) {
+      if (unit2 == "month") {
+        return this.months + this.seconds / (AVERAGE_DAYS_PER_MONTH * SECONDS_PER_DAY);
+      }
+      if (unit2 == "year") {
+        return this.months / 12 + this.seconds / (AVERAGE_DAYS_PER_YEAR * SECONDS_PER_DAY);
+      }
+      return this.approximateSeconds / unitSeconds[unit2];
+    }
+    withUnit(unit2) {
+      return new _Duration(this.months, this.seconds, unit2);
+    }
+  };
+  function daysInMonth(year, month2) {
+    return new Date(Date.UTC(year, month2, 0)).getUTCDate();
+  }
+  function isValidDate(year, month2, day) {
+    return month2 >= 1 && month2 <= 12 && day >= 1 && day <= daysInMonth(year, month2);
+  }
+
+  // datetime/lex.ts
+  var unitAliases = {};
+  function unit(unit2, ...aliases) {
+    for (let a of aliases) unitAliases[a] = unit2;
+  }
+  unit("second", "s", "sec", "secs", "second", "seconds", "seg", "segs", "segundo", "segundos");
+  unit("minute", "m", "min", "mins", "minute", "minutes", "minuto", "minutos");
+  unit("hour", "h", "hr", "hrs", "hour", "hours", "hora", "horas");
+  unit("day", "d", "day", "days", "dia", "dias");
+  unit("week", "w", "wk", "wks", "week", "weeks", "semana", "semanas");
+  unit("month", "mo", "mos", "month", "months", "mes", "m\xEAs", "meses");
+  unit("year", "y", "yr", "yrs", "year", "years", "ano", "anos");
+  function unitOf(word2) {
+    return unitAliases[word2.toLowerCase()];
+  }
+  var monthNames = {};
+  function month(n, ...names) {
+    for (let name of names) monthNames[name] = n;
+  }
+  month(1, "jan", "january", "janeiro");
+  month(2, "feb", "february", "fev", "fevereiro");
+  month(3, "mar", "march", "mar\xE7o", "marco");
+  month(4, "apr", "april", "abr", "abril");
+  month(5, "may", "mai", "maio");
+  month(6, "jun", "june", "junho");
+  month(7, "jul", "july", "julho");
+  month(8, "aug", "august", "ago", "agosto");
+  month(9, "sep", "sept", "september", "set", "setembro");
+  month(10, "oct", "october", "out", "outubro");
+  month(11, "nov", "november", "novembro");
+  month(12, "dec", "december", "dez", "dezembro");
+  var ambiguousMonths = /* @__PURE__ */ new Set(["ago", "set", "out", "may", "mar"]);
+  var keywords = {
+    now: "now",
+    agora: "now",
+    today: "today",
+    hoje: "today",
+    tomorrow: "tomorrow",
+    amanh\u00E3: "tomorrow",
+    amanha: "tomorrow",
+    yesterday: "yesterday",
+    ontem: "yesterday",
+    noon: "noon",
+    "meio-dia": "noon",
+    midnight: "midnight",
+    "meia-noite": "midnight",
+    next: "next",
+    pr\u00F3ximo: "next",
+    proximo: "next",
+    pr\u00F3xima: "next",
+    proxima: "next",
+    last: "last",
+    \u00FAltimo: "last",
+    ultimo: "last",
+    \u00FAltima: "last",
+    ultima: "last",
+    passado: "last",
+    passada: "last",
+    this: "this",
+    este: "this",
+    esta: "this",
+    ago: "ago",
+    atr\u00E1s: "ago",
+    atras: "ago",
+    in: "in",
+    em: "in",
+    daqui: "in",
+    to: "in",
+    as: "in",
+    at: "at",
+    \u00E0s: "at",
+    and: "and",
+    e: "and",
+    a: "a",
+    an: "a",
+    one: "a",
+    um: "a",
+    uma: "a",
+    x: "x"
+  };
+  var weekdays = {
+    sunday: 0,
+    sun: 0,
+    domingo: 0,
+    dom: 0,
+    monday: 1,
+    mon: 1,
+    segunda: 1,
+    "segunda-feira": 1,
+    seg: 1,
+    tuesday: 2,
+    tue: 2,
+    tues: 2,
+    ter\u00E7a: 2,
+    terca: 2,
+    "ter\xE7a-feira": 2,
+    "terca-feira": 2,
+    ter: 2,
+    wednesday: 3,
+    wed: 3,
+    quarta: 3,
+    "quarta-feira": 3,
+    qua: 3,
+    thursday: 4,
+    thu: 4,
+    thurs: 4,
+    quinta: 4,
+    "quinta-feira": 4,
+    qui: 4,
+    friday: 5,
+    fri: 5,
+    sexta: 5,
+    "sexta-feira": 5,
+    sex: 5,
+    saturday: 6,
+    sat: 6,
+    s\u00E1bado: 6,
+    sabado: 6,
+    sab: 6
+  };
+  var monthPattern = Object.keys(monthNames).sort((a, b) => b.length - a.length).join("|");
+  function lex(code, format, vars = []) {
+    let chars = [...code];
+    let comment = findCommentStart(chars);
+    let text = comment == -1 ? code : chars.slice(0, comment).join("");
+    let tokens = [];
+    let markup = [];
+    let pos = 0;
+    let colon = findDescriptionColon([...text]);
+    if (colon != -1) {
+      pos = [...text].slice(0, colon + 1).join("").length;
+    }
+    let eq = text.indexOf("=", pos);
+    if (eq != -1) {
+      let name = text.slice(pos, eq).trim();
+      if (/^\p{L}[_ \p{L}\p{N}]*$/ui.test(name)) {
+        let start = text.indexOf(name, pos);
+        push({ kind: "variable", value: name, start, end: start + name.length }, "variable");
+        push({ kind: "operator", value: "=", start: eq, end: eq + 1 }, "operator");
+        pos = eq + 1;
+      }
+    }
+    let knownVars = findVars(text, vars);
+    let numberRe = buildNumberRegex(format);
+    function push(token, tag) {
+      tokens.push(token);
+      if (tag) markup.push([token.start, token.end, tag]);
+    }
+    while (pos < text.length) {
+      let rest = text.slice(pos);
+      let m;
+      if (/^\s/.test(rest)) {
+        pos++;
+        continue;
+      }
+      let varEnd = knownVars.get(pos);
+      if (varEnd != void 0 && varEnd > pos) {
+        push({ kind: "variable", value: text.slice(pos, varEnd), start: pos, end: varEnd }, "variable");
+        pos = varEnd;
+        continue;
+      }
+      if (m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)/.exec(rest)) {
+        if (pushDate(+m[1], +m[2], +m[3], m[0])) continue;
+      }
+      if (m = /^(\d{1,2})([\/.\-])(\d{1,2})(?:\2(\d{4}|\d{2}))?(?![\d:])/.exec(rest)) {
+        let sep = m[2];
+        let hasYear = m[4] != void 0;
+        if (sep == "/" || hasYear) {
+          let a = +m[1], b = +m[3];
+          let [dd, mm] = format.dateOrder == "mdy" ? [b, a] : [a, b];
+          let year = hasYear ? expandYear(m[4]) : void 0;
+          if (pushDate(year, mm, dd, m[0])) continue;
+        }
+      }
+      if (m = new RegExp(`^(\\d{1,2})(?:st|nd|rd|th|\xBA|\xB0)?\\s+(?:of\\s+|de\\s+)?(${monthPattern})\\.?(?:\\s+(?:of\\s+|de\\s+)?(\\d{4}))?(?![\\p{L}\\d])`, "iu").exec(rest)) {
+        let mon = monthNames[m[2].toLowerCase()];
+        if (m[3] != void 0 || !ambiguousMonths.has(m[2].toLowerCase())) {
+          if (pushDate(m[3] != void 0 ? +m[3] : void 0, mon, +m[1], m[0])) continue;
+        }
+      }
+      if (m = new RegExp(`^(${monthPattern})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?(?![\\p{L}\\d:])`, "iu").exec(rest)) {
+        let mon = monthNames[m[1].toLowerCase()];
+        if (m[3] != void 0 || !ambiguousMonths.has(m[1].toLowerCase())) {
+          if (pushDate(m[3] != void 0 ? +m[3] : void 0, mon, +m[2], m[0])) continue;
+        }
+      }
+      if (m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*(am|pm|a\.m\.|p\.m\.))?(?![\d\p{L}])/iu.exec(rest)) {
+        let seconds = clock(+m[1], +m[2], m[3] != void 0 ? +m[3] : 0, m[4]);
+        if (seconds != void 0) {
+          push({ kind: "time", value: m[0], start: pos, end: pos + m[0].length, seconds }, "date");
+          pos += m[0].length;
+          continue;
+        }
+      }
+      if (m = /^(\d{1,2})h(\d{2})(?![\d\p{L}])/iu.exec(rest)) {
+        let seconds = clock(+m[1], +m[2], 0);
+        if (seconds != void 0) {
+          push({ kind: "time", value: m[0], start: pos, end: pos + m[0].length, seconds }, "date");
+          pos += m[0].length;
+          continue;
+        }
+      }
+      if (m = /^(\d{1,2})\s*(am|pm|a\.m\.|p\.m\.)(?![\p{L}])/iu.exec(rest)) {
+        let seconds = clock(+m[1], 0, 0, m[2]);
+        if (seconds != void 0) {
+          push({ kind: "time", value: m[0], start: pos, end: pos + m[0].length, seconds }, "date");
+          pos += m[0].length;
+          continue;
+        }
+      }
+      if (m = numberRe.exec(rest)) {
+        let raw = m[0];
+        push({ kind: "number", value: raw, start: pos, end: pos + raw.length, number: parseNumber(raw, format) }, "number");
+        pos += raw.length;
+        continue;
+      }
+      let ch = rest[0];
+      if ("()".includes(ch)) {
+        push({ kind: "bracket", value: ch, start: pos, end: pos + 1 }, "operator");
+        pos++;
+        continue;
+      }
+      if ("+-\u2212*\xD7/=".includes(ch)) {
+        push({ kind: "operator", value: ch == "\u2212" ? "-" : ch == "\xD7" ? "*" : ch, start: pos, end: pos + 1 }, "operator");
+        pos++;
+        continue;
+      }
+      if (m = /^[\p{L}_][\p{L}\p{N}_]*(?:-[\p{L}]+)*\.?/u.exec(rest)) {
+        let raw = m[0];
+        let word2 = raw.replace(/\.$/, "");
+        let lower = word2.toLowerCase();
+        let end = pos + word2.length;
+        if (isReferenceWord(lower)) {
+          push({ kind: "reference", value: lower, start: pos, end }, "reference");
+        } else if (lower == "x") {
+          push({ kind: "operator", value: "*", start: pos, end }, "operator");
+        } else {
+          let tag;
+          if (unitAliases[lower] != void 0) tag = "unit";
+          else if (keywords[lower] != void 0 && !["at", "and", "a", "this"].includes(keywords[lower])) tag = "keyword";
+          else if (weekdays[lower] != void 0) tag = "keyword";
+          push({ kind: "word", value: lower, start: pos, end }, tag);
+        }
+        pos += raw.length;
+        continue;
+      }
+      pos++;
+    }
+    tokens.push({ kind: "eof", value: "", start: text.length, end: text.length });
+    return { tokens, markup };
+    function pushDate(year, month2, day, raw) {
+      let y = year ?? (/* @__PURE__ */ new Date()).getFullYear();
+      if (!isValidDate(y, month2, day)) return false;
+      push({ kind: "date", value: raw, start: pos, end: pos + raw.length, date: { year: y, month: month2, day } }, "date");
+      pos += raw.length;
+      return true;
+    }
+  }
+  function expandYear(s) {
+    if (s.length == 4) return +s;
+    let n = +s;
+    return n < 70 ? 2e3 + n : 1900 + n;
+  }
+  function clock(hours, minutes, seconds, meridiem) {
+    if (meridiem) {
+      let pm = meridiem.toLowerCase().startsWith("p");
+      if (hours < 1 || hours > 12) return void 0;
+      if (hours == 12) hours = 0;
+      if (pm) hours += 12;
+    }
+    if (hours > 23 || minutes > 59 || seconds > 59) return void 0;
+    return hours * 3600 + minutes * 60 + seconds;
+  }
+  function buildNumberRegex(format) {
+    let t = escape(format.thousand);
+    let d = escape(format.decimal);
+    return new RegExp(`^(?:\\d{1,3}(?:${t}\\d{3})+|\\d+)(?:${d}\\d+|${t}\\d{1,2}(?!\\d))?(?![\\d])`);
+  }
+  function parseNumber(raw, format) {
+    let dec = raw.lastIndexOf(format.decimal);
+    if (dec == -1) {
+      let alt = raw.lastIndexOf(format.thousand);
+      if (alt != -1 && raw.length - alt - 1 <= 2) dec = alt;
+    }
+    let integer = (dec == -1 ? raw : raw.slice(0, dec)).replace(/\D/g, "");
+    let fraction = dec == -1 ? "" : raw.slice(dec + 1);
+    return parseFloat(fraction ? `${integer}.${fraction}` : integer);
+  }
+  function escape(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  // datetime/engine.ts
+  function evaluateDateLine(text, ctx) {
+    let { tokens, markup } = lex(text, ctx.format, ctx.knownVars);
+    let p = new Parser(tokens, ctx);
+    let assignedVariable;
+    if (p.is("variable") && p.peek().kind == "operator" && p.peek().value == "=") {
+      assignedVariable = p.current.value.toLowerCase();
+      p.next();
+      p.next();
+    }
+    let result = p.parseLine();
+    if (assignedVariable != void 0) {
+      ctx.vars.set(assignedVariable, result);
+    }
+    return { result, markup, assignedVariable };
+  }
+  var Parser = class {
+    constructor(tokens, ctx) {
+      this.tokens = tokens;
+      this.ctx = ctx;
+      this.pos = 0;
+    }
+    get current() {
+      return this.tokens[this.pos];
+    }
+    peek(offset = 1) {
+      return this.tokens[Math.min(this.pos + offset, this.tokens.length - 1)];
+    }
+    next() {
+      if (this.pos < this.tokens.length - 1) this.pos++;
+    }
+    eof() {
+      return this.current.kind == "eof";
+    }
+    is(kind, ...values) {
+      return this.current.kind == kind && (values.length == 0 || values.includes(this.current.value));
+    }
+    isKeyword(...names) {
+      return this.current.kind == "word" && names.includes(keywords[this.current.value]);
+    }
+    isUnit() {
+      return this.current.kind == "word" && unitOf(this.current.value) != void 0;
+    }
+    /** Skips words that carry no meaning (notes around the calculation). */
+    skipNoise() {
+      while (this.current.kind == "word" && this.isNoiseWord()) {
+        this.next();
+      }
+    }
+    isNoiseWord() {
+      let w = this.current.value;
+      if (unitOf(w) != void 0) return false;
+      if (weekdays[w] != void 0) return false;
+      let k = keywords[w];
+      if (k == void 0) return true;
+      return k == "at" || k == "and" || k == "this";
+    }
+    parseLine() {
+      this.skipNoise();
+      if (this.eof()) return new Nothing();
+      let value = this.expression();
+      return value;
+    }
+    expression() {
+      let value = this.sum();
+      this.skipNoise();
+      if (this.isKeyword("in") && this.peekUnitAfterIn()) {
+        this.next();
+        let unit2 = unitOf(this.current.value);
+        this.next();
+        value = convert(value, unit2);
+      }
+      return value;
+    }
+    peekUnitAfterIn() {
+      let t = this.peek();
+      return t.kind == "word" && unitOf(t.value) != void 0;
+    }
+    sum() {
+      let left = this.product();
+      while (true) {
+        this.skipNoise();
+        if (this.is("operator", "+")) {
+          this.next();
+          left = add(left, this.product());
+        } else if (this.is("operator", "-")) {
+          this.next();
+          left = subtract(left, this.product());
+        } else {
+          return left;
+        }
+      }
+    }
+    product() {
+      let left = this.unary();
+      while (true) {
+        this.skipNoise();
+        if (this.is("operator", "*")) {
+          this.next();
+          left = multiply(left, this.unary());
+        } else if (this.is("operator", "/")) {
+          this.next();
+          left = divide(left, this.unary());
+        } else {
+          return left;
+        }
+      }
+    }
+    unary() {
+      this.skipNoise();
+      if (this.is("operator", "-")) {
+        this.next();
+        return negate(this.unary());
+      }
+      if (this.is("operator", "+")) {
+        this.next();
+        return this.unary();
+      }
+      return this.atom();
+    }
+    atom() {
+      this.skipNoise();
+      let t = this.current;
+      if (this.eof()) {
+        throw new Error("Expected a date, time, duration or number.");
+      }
+      if (t.kind == "bracket" && t.value == "(") {
+        this.next();
+        let value = this.expression();
+        this.skipNoise();
+        if (this.is("bracket", ")")) this.next();
+        return this.withTrailingTime(value);
+      }
+      if (t.kind == "bracket") {
+        this.next();
+        return this.atom();
+      }
+      if (t.kind == "date") {
+        this.next();
+        let { year, month: month2, day } = t.date;
+        return this.withTrailingTime(new DateValue(year, month2, day));
+      }
+      if (t.kind == "time") {
+        this.next();
+        return new TimeValue(t.seconds);
+      }
+      if (t.kind == "variable") {
+        this.next();
+        let value = this.ctx.vars.get(t.value.toLowerCase());
+        if (value == void 0) throw new Error(`Variable "${t.value}" is not defined yet.`);
+        return value;
+      }
+      if (t.kind == "reference") {
+        this.next();
+        return resolveReference(t.value, this.ctx.answers, this.ctx.line);
+      }
+      if (t.kind == "number" || this.isKeyword("a") && this.peekIsUnit()) {
+        return this.durationOrNumber();
+      }
+      if (t.kind == "word") {
+        return this.keyword();
+      }
+      if (t.kind == "operator" && t.value == "=") {
+        this.next();
+        return this.atom();
+      }
+      throw new Error(`Unexpected "${t.value}".`);
+    }
+    peekIsUnit() {
+      let t = this.peek();
+      return t.kind == "word" && unitOf(t.value) != void 0;
+    }
+    /** `3 days`, `1 hour 30 minutes`, `2 weeks ago`, or a plain number. */
+    durationOrNumber() {
+      let amount = this.amount();
+      this.skipNoise();
+      if (!this.isUnit()) {
+        return new Numbr((0, import_big2.default)(amount));
+      }
+      let duration = Duration.of(amount, unitOf(this.current.value));
+      this.next();
+      while (true) {
+        this.skipNoise();
+        let isAmount = this.current.kind == "number" || this.isKeyword("a") && this.peekIsUnit();
+        if (!isAmount) break;
+        let next = this.peek();
+        if (this.current.kind == "number" && !(next.kind == "word" && unitOf(next.value) != void 0)) break;
+        let more = this.amount();
+        this.skipNoise();
+        duration = duration.add(Duration.of(more, unitOf(this.current.value)));
+        this.next();
+      }
+      this.skipNoise();
+      if (this.isKeyword("ago")) {
+        this.next();
+        return subtract(this.anchorFor(duration), duration);
+      }
+      return duration;
+    }
+    amount() {
+      let t = this.current;
+      this.next();
+      if (t.kind == "number") return t.number;
+      return 1;
+    }
+    /** `today` for whole-day durations, `now` otherwise. */
+    anchorFor(duration) {
+      return duration.isWholeDays ? this.today() : this.now();
+    }
+    today() {
+      return DateValue.fromDate(this.ctx.now);
+    }
+    now() {
+      return DateTimeValue.fromDate(this.ctx.now);
+    }
+    keyword() {
+      let t = this.current;
+      let k = keywords[t.value];
+      if (weekdays[t.value] != void 0) {
+        this.next();
+        return this.withTrailingTime(this.weekday(weekdays[t.value], 0));
+      }
+      switch (k) {
+        case "today":
+          this.next();
+          return this.withTrailingTime(this.today());
+        case "now":
+          this.next();
+          return this.now();
+        case "tomorrow":
+          this.next();
+          return this.withTrailingTime(this.today().addDays(1));
+        case "yesterday":
+          this.next();
+          return this.withTrailingTime(this.today().addDays(-1));
+        case "noon":
+          this.next();
+          return new TimeValue(12 * SECONDS_PER_HOUR);
+        case "midnight":
+          this.next();
+          return new TimeValue(0);
+        case "next":
+        case "last": {
+          this.next();
+          this.skipNoise();
+          let direction = k == "next" ? 1 : -1;
+          let w = this.current.value;
+          if (weekdays[w] != void 0) {
+            this.next();
+            return this.withTrailingTime(this.weekday(weekdays[w], direction));
+          }
+          let unit2 = unitOf(w);
+          if (unit2 != void 0) {
+            this.next();
+            return this.withTrailingTime(add(this.today(), Duration.of(direction, unit2)));
+          }
+          throw new Error(`Expected a weekday or unit after "${t.value}".`);
+        }
+        case "in": {
+          this.next();
+          let value = this.durationOrNumber();
+          if (value instanceof Duration) {
+            return add(this.anchorFor(value), value);
+          }
+          return value;
+        }
+      }
+      this.next();
+      return this.atom();
+    }
+    /** Nearest weekday: direction 0 = today or later, 1 = strictly after today, -1 = strictly before. */
+    weekday(target, direction) {
+      let today = this.today();
+      let delta = (target - today.weekday + 7) % 7;
+      if (direction == 1 && delta == 0) delta = 7;
+      if (direction == -1) delta = delta == 0 ? -7 : delta - 7;
+      return today.addDays(delta);
+    }
+    /** `20/10/1988 10:00`, `tomorrow at 9am`: a date followed by a time becomes a datetime. */
+    withTrailingTime(value) {
+      this.skipNoise();
+      if (value instanceof DateValue && this.current.kind == "time") {
+        let seconds = this.current.seconds;
+        this.next();
+        return value.withTime(seconds);
+      }
+      if (value instanceof DateValue && this.isKeyword("noon", "midnight")) {
+        let seconds = keywords[this.current.value] == "noon" ? 12 * SECONDS_PER_HOUR : 0;
+        this.next();
+        return value.withTime(seconds);
+      }
+      return value;
+    }
+  };
+  function describe(v) {
+    let kind = v.kind;
+    switch (kind) {
+      case "date":
+        return "a date";
+      case "time":
+        return "a time";
+      case "datetime":
+        return "a date and time";
+      case "duration":
+        return "a duration";
+      case "numbr":
+        return "a number";
+    }
+    return "a value";
+  }
+  function toNumber(v) {
+    return v instanceof Numbr ? +v.value : void 0;
+  }
+  function addDurationToDate(date, d) {
+    let shifted = date.addMonths(d.months);
+    if (d.seconds % SECONDS_PER_DAY == 0) {
+      return shifted.addDays(d.seconds / SECONDS_PER_DAY);
+    }
+    return shifted.withTime(0).addSeconds(d.seconds);
+  }
+  function addDurationToDateTime(dt, d) {
+    return dt.addMonths(d.months).addSeconds(d.seconds);
+  }
+  function addDurationToTime(t, d) {
+    if (d.months != 0) throw new Error("Cannot add months or years to a time of day.");
+    return TimeValue.normalized(t.seconds + t.dayOffset * SECONDS_PER_DAY + d.seconds);
+  }
+  function add(a, b) {
+    if (a instanceof Nothing) return b;
+    if (b instanceof Nothing) return a;
+    if (a instanceof Duration && b instanceof Duration) return a.add(b);
+    if (a instanceof DateValue && b instanceof Duration) return addDurationToDate(a, b);
+    if (a instanceof Duration && b instanceof DateValue) return addDurationToDate(b, a);
+    if (a instanceof DateTimeValue && b instanceof Duration) return addDurationToDateTime(a, b);
+    if (a instanceof Duration && b instanceof DateTimeValue) return addDurationToDateTime(b, a);
+    if (a instanceof TimeValue && b instanceof Duration) return addDurationToTime(a, b);
+    if (a instanceof Duration && b instanceof TimeValue) return addDurationToTime(b, a);
+    if (a instanceof TimeValue && b instanceof TimeValue) return addDurationToTime(a, new Duration(0, b.seconds));
+    if (a instanceof DateValue && b instanceof TimeValue) return a.withTime(0).addSeconds(b.seconds);
+    if (a instanceof TimeValue && b instanceof DateValue) return b.withTime(0).addSeconds(a.seconds);
+    if (a instanceof DateTimeValue && b instanceof TimeValue) return a.addSeconds(b.seconds);
+    if (a instanceof TimeValue && b instanceof DateTimeValue) return b.addSeconds(a.seconds);
+    if (a instanceof Numbr && b instanceof Numbr) return new Numbr(a.value.add(b.value));
+    if (a instanceof Numbr && !(b instanceof Numbr)) return add(Duration.of(+a.value, "day"), b);
+    if (b instanceof Numbr && !(a instanceof Numbr)) return add(a, Duration.of(+b.value, "day"));
+    throw new Error(`Cannot add ${describe(a)} and ${describe(b)}.`);
+  }
+  function subtract(a, b) {
+    if (a instanceof Nothing) return negate(b);
+    if (b instanceof Nothing) return a;
+    if (a instanceof Duration && b instanceof Duration) return a.add(b.negate());
+    if (b instanceof Duration) return add(a, b.negate());
+    if (a instanceof DateValue && b instanceof DateValue) {
+      return new Duration(0, (a.epochDays - b.epochDays) * SECONDS_PER_DAY);
+    }
+    if ((a instanceof DateValue || a instanceof DateTimeValue) && (b instanceof DateValue || b instanceof DateTimeValue)) {
+      let as = a instanceof DateValue ? a.withTime(0).epochSeconds : a.epochSeconds;
+      let bs = b instanceof DateValue ? b.withTime(0).epochSeconds : b.epochSeconds;
+      return new Duration(0, as - bs);
+    }
+    if (a instanceof TimeValue && b instanceof TimeValue) {
+      return new Duration(0, a.seconds + a.dayOffset * SECONDS_PER_DAY - (b.seconds + b.dayOffset * SECONDS_PER_DAY));
+    }
+    if (a instanceof DateTimeValue && b instanceof TimeValue) return a.addSeconds(-b.seconds);
+    if (a instanceof Numbr && b instanceof Numbr) return new Numbr(a.value.minus(b.value));
+    if (b instanceof Numbr && !(a instanceof Numbr)) return subtract(a, Duration.of(+b.value, "day"));
+    throw new Error(`Cannot subtract ${describe(b)} from ${describe(a)}.`);
+  }
+  function multiply(a, b) {
+    let na = toNumber(a), nb = toNumber(b);
+    if (a instanceof Duration && nb != void 0) return a.scale(nb);
+    if (b instanceof Duration && na != void 0) return b.scale(na);
+    if (na != void 0 && nb != void 0) return new Numbr(a.value.mul(b.value));
+    throw new Error(`Cannot multiply ${describe(a)} by ${describe(b)}.`);
+  }
+  function divide(a, b) {
+    let na = toNumber(a), nb = toNumber(b);
+    if (nb === 0) throw new Error("Division by zero.");
+    if (a instanceof Duration && nb != void 0) return a.scale(1 / nb);
+    if (a instanceof Duration && b instanceof Duration) {
+      if (b.approximateSeconds == 0) throw new Error("Division by zero.");
+      return new Numbr((0, import_big2.default)(a.approximateSeconds / b.approximateSeconds));
+    }
+    if (na != void 0 && nb != void 0) return new Numbr(a.value.div(b.value));
+    throw new Error(`Cannot divide ${describe(a)} by ${describe(b)}.`);
+  }
+  function negate(a) {
+    if (a instanceof Duration) return a.negate();
+    if (a instanceof Numbr) return new Numbr(a.value.mul(-1));
+    if (a instanceof Nothing) return a;
+    throw new Error(`Cannot negate ${describe(a)}.`);
+  }
+  function convert(a, unit2) {
+    if (a instanceof Duration) return a.withUnit(unit2);
+    if (a instanceof TimeValue) return new Duration(0, a.seconds + a.dayOffset * SECONDS_PER_DAY).withUnit(unit2);
+    if (a instanceof Numbr) return Duration.of(+a.value, unit2);
+    throw new Error(`Cannot convert ${describe(a)} to ${unit2}s.`);
+  }
+
+  // format.ts
+  var import_big3 = __toESM(require_big());
+  var formatPresets = {
+    "dot-thousand": { decimal: ".", thousand: ",", dateOrder: "mdy" },
+    "comma-decimal": { decimal: ",", thousand: ".", dateOrder: "dmy" }
+  };
+  var defaultFormatKey = "dot-thousand";
+  function formatNumber(value, format, options = {}) {
+    const minDecimals = options.minDecimals ?? 0;
+    const maxDecimals = Math.max(minDecimals, options.maxDecimals ?? 6);
+    const big = value instanceof import_big3.default ? value : (0, import_big3.default)(value);
+    const fixed = big.round(maxDecimals, import_big3.default.roundHalfUp).toFixed(maxDecimals);
+    const negative = fixed.startsWith("-") && !/^-0\.?0*$/.test(fixed);
+    const unsigned = fixed.replace(/^-/, "");
+    let [integer, fraction = ""] = unsigned.split(".");
+    fraction = fraction.replace(/0+$/, "");
+    while (fraction.length < minDecimals) fraction += "0";
+    const groupedInteger = addThousands(integer, format.thousand);
+    const text = fraction.length > 0 ? `${groupedInteger}${format.decimal}${fraction}` : groupedInteger;
+    return negative ? `-${text}` : text;
+  }
+  function addThousands(integer, separator) {
+    if (!separator || integer.length <= 3) return integer;
+    return integer.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
+  }
+  function pad2(n) {
+    return n < 10 ? `0${n}` : `${n}`;
+  }
+
+  // datetime/format.ts
+  var weekdayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  function formatDate(d, format, withWeekday = true) {
+    let parts = format.dateOrder == "mdy" ? [pad2(d.month), pad2(d.day), d.year] : [pad2(d.day), pad2(d.month), d.year];
+    let text = parts.join("/");
+    return withWeekday ? `${text} (${weekdayNames[d.weekday].slice(0, 3)})` : text;
+  }
+  function formatTime(t) {
+    let h = Math.floor(t.seconds / SECONDS_PER_HOUR);
+    let m = Math.floor(t.seconds % SECONDS_PER_HOUR / SECONDS_PER_MINUTE);
+    let s = Math.round(t.seconds % SECONDS_PER_MINUTE);
+    let text = `${pad2(h)}:${pad2(m)}` + (s != 0 ? `:${pad2(s)}` : "");
+    if (t.dayOffset != 0) {
+      let n = Math.abs(t.dayOffset);
+      text += ` (${t.dayOffset > 0 ? "+" : "-"}${n} day${n == 1 ? "" : "s"})`;
+    }
+    return text;
+  }
+  function formatDateTime(dt, format) {
+    return `${formatDate(dt.date, format, false)} ${formatTime(dt.time)} (${weekdayNames[dt.date.weekday].slice(0, 3)})`;
+  }
+  function plural(n, unit2) {
+    return Math.abs(n) == 1 ? unit2 : `${unit2}s`;
+  }
+  function formatDuration(d, format) {
+    if (d.unit != void 0) {
+      let amount = d.amountIn(d.unit);
+      return `${formatNumber(amount, format, { maxDecimals: 2 })} ${plural(amount, d.unit)}`;
+    }
+    if (d.isZero) return "0 seconds";
+    let negative = d.months < 0 || d.months == 0 && d.seconds < 0;
+    let months = Math.abs(d.months);
+    let seconds = Math.abs(d.seconds);
+    let mixed = d.months > 0 && d.seconds < 0 || d.months < 0 && d.seconds > 0;
+    let parts = [];
+    let push = (n, unit2) => {
+      if (n != 0) parts.push(`${formatNumber(n, format, { maxDecimals: 2 })} ${plural(n, unit2)}`);
+    };
+    let years = Math.trunc(months / 12);
+    push(years, "year");
+    push(months - years * 12, "month");
+    if (mixed) {
+      seconds = d.seconds;
+    }
+    let sign = mixed && seconds < 0 ? -1 : 1;
+    seconds = Math.abs(seconds);
+    let days = Math.floor(seconds / SECONDS_PER_DAY);
+    seconds -= days * SECONDS_PER_DAY;
+    let hours = Math.floor(seconds / SECONDS_PER_HOUR);
+    seconds -= hours * SECONDS_PER_HOUR;
+    let minutes = Math.floor(seconds / SECONDS_PER_MINUTE);
+    seconds -= minutes * SECONDS_PER_MINUTE;
+    push(days * sign, "day");
+    push(hours * sign, "hour");
+    push(minutes * sign, "minute");
+    push(Math.round(seconds * 1e3) / 1e3 * sign, "second");
+    let text = parts.join(" ");
+    return negative && !mixed ? `-${text}` : text;
+  }
+
   // parser/lex.ts
   var EOF = "";
-  function lex(code, vars = []) {
-    let l = new Lexer(
-      Array.isArray(code) ? code : [...code],
-      findVars(code, vars)
-    );
-    let colon = l.code.indexOf(":");
+  function lex2(code, vars = []) {
+    let chars = [...code];
+    let comment = findCommentStart(chars);
+    if (comment != -1) {
+      chars = chars.slice(0, comment);
+    }
+    let l = new Lexer(chars, findVars(chars.join(""), vars));
+    let colon = findDescriptionColon(l.code);
     if (colon != -1) {
       l.start = l.end = colon + 1;
     }
@@ -2194,12 +3285,40 @@ var NumbrRuntime = (() => {
     emit(tag) {
       let word2 = this.word();
       let lower = word2.toLowerCase();
-      if (tag == "word" && allOperators.has(lower)) {
-        tag = "operator";
-        word2 = lower;
+      if (tag == "word") {
+        if (operators.aggregate.has(lower)) {
+          if (this.onlyWordsSoFar()) {
+            tag = "operator";
+            word2 = lower;
+          }
+        } else if (allOperators.has(lower)) {
+          tag = "operator";
+          word2 = lower;
+        } else if (isReferenceWord(lower)) {
+          tag = "reference";
+          word2 = lower;
+        } else if (constants[lower] != void 0) {
+          tag = "number";
+          word2 = lower;
+        } else if (functions.has(lower) && this.peekNonSpace() == "(") {
+          tag = "function";
+          word2 = lower;
+        }
       }
       this.tokens.push({ kind: tag, value: word2, start: this.start, end: this.end });
       this.start = this.end;
+    }
+    onlyWordsSoFar() {
+      let t = this.tokens;
+      if (t.length >= 2 && t[0].kind == "variable" && t[1].kind == "operator" && t[1].value == "=") {
+        t = t.slice(2);
+      }
+      return t.every((token) => token.kind == "word");
+    }
+    peekNonSpace() {
+      let i = this.end;
+      while (i < this.code.length && this.code[i] == " ") i++;
+      return i < this.code.length ? this.code[i] : EOF;
     }
     drop() {
       this.start = this.end;
@@ -2300,6 +3419,9 @@ var NumbrRuntime = (() => {
     while (isAlphabetic(l.next())) {
     }
     l.backup();
+    if (/^(prev|previous|line)$/i.test(l.word()) && /[0-9]/.test(l.peek())) {
+      l.acceptRun(/[0-9]/);
+    }
     l.emit("word");
     return root;
   }
@@ -2324,7 +3446,7 @@ var NumbrRuntime = (() => {
   }
 
   // parser/parser.ts
-  var Parser = class {
+  var Parser2 = class {
     constructor(stream) {
       this.stream = stream;
       this.pos = 0;
@@ -2365,7 +3487,7 @@ var NumbrRuntime = (() => {
     }
   };
   function parse(tokens) {
-    let p = new Parser(tokens);
+    let p = new Parser2(tokens);
     return [assignment(p), p.warnings];
   }
   function assignment(p) {
@@ -2505,11 +3627,27 @@ var NumbrRuntime = (() => {
       p.skip();
       return node;
     }
-    if (p.is("operator", ...operators.sum)) {
-      let node = new Sum(p.current);
+    if (p.is("operator", ...operators.aggregate)) {
+      let node = new Aggregate(p.current);
       p.next();
       p.skip();
       return node;
+    }
+    if (p.is("function")) {
+      let name = p.current;
+      p.next();
+      if (p.is("bracket", "(")) {
+        p.next();
+        p.skip();
+        let arg = expression(p);
+        if (p.is("bracket", ")")) {
+          p.next();
+        }
+        p.skip();
+        return new FunctionCall(name, arg);
+      }
+      p.skip();
+      return new Nil();
     }
     p.next();
     if (p.eof()) return new Nil();
@@ -2517,11 +3655,7 @@ var NumbrRuntime = (() => {
   }
 
   // runtime.ts
-  var formatPresets = {
-    "dot-thousand": { decimal: ".", thousand: "," },
-    "comma-decimal": { decimal: ",", thousand: "." }
-  };
-  var defaultFormatKey = "dot-thousand";
+  var defaultMode = "numbers";
   var defaultRates = {
     USD: 1,
     EUR: 0.92,
@@ -2532,162 +3666,149 @@ var NumbrRuntime = (() => {
     ETH: 3e3
   };
   function evaluateText(text, options = {}) {
+    const mode = options.mode || defaultMode;
     const format = options.format || formatPresets[options.formatKey || defaultFormatKey];
     const rates = options.rates || defaultRates;
+    const now = options.now || /* @__PURE__ */ new Date();
     const answers = [];
     const lines = text.split(/\r?\n/);
     const knownVars = [];
-    const scope = /* @__PURE__ */ Object.create(null);
-    const ABSENT = Symbol("absent");
-    const evaluateWithScope = (fn) => {
-      const names = Object.keys(scope);
-      const previous = /* @__PURE__ */ new Map();
-      for (const name of names) {
-        if (Object.prototype.hasOwnProperty.call(globalThis, name)) {
-          previous.set(name, globalThis[name]);
-        } else {
-          previous.set(name, ABSENT);
-        }
-        ;
-        globalThis[name] = scope[name];
-      }
-      try {
-        return fn();
-      } finally {
-        for (const name of names) {
-          const original = previous.get(name);
-          if (original === ABSENT) {
-            delete globalThis[name];
-          } else {
-            globalThis[name] = original;
-          }
-        }
-      }
-    };
+    const vars = /* @__PURE__ */ new Map();
+    const aggregateLines = /* @__PURE__ */ new Set();
     return lines.map((expression2, lineIndex) => {
       const trimmed = expression2.trim();
       if (trimmed.startsWith("#")) {
         const title = trimmed.replace(/^#+\s*/, "");
-        const header = new Header(title);
-        answers.push(header);
-        return {
-          expression: expression2,
-          result: title,
-          kind: "header",
-          warnings: [],
-          highlight: expression2.length > 0 ? [{ start: 0, end: expression2.length, tag: "header" }] : []
-        };
+        answers.push(new Header(title));
+        return line(expression2, title, "", "header", [], wholeLine(expression2, "header"));
       }
       if (trimmed.startsWith(":")) {
         const desc = trimmed.replace(/^:\s*/, "");
         answers.push(new Nothing());
-        return {
-          expression: expression2,
-          result: desc,
-          kind: "description",
-          warnings: [],
-          highlight: expression2.length > 0 ? [{ start: 0, end: expression2.length, tag: "description" }] : []
-        };
+        return line(expression2, desc, "", "description", [], wholeLine(expression2, "description"));
       }
-      if (trimmed.length === 0) {
+      if (trimmed.length === 0 || trimmed.startsWith("//")) {
         answers.push(new Nothing());
-        return {
-          expression: expression2,
-          result: "",
-          kind: "nothing",
-          warnings: [],
-          highlight: []
-        };
+        const kind = trimmed.length === 0 ? "nothing" : "comment";
+        return line(expression2, "", "", kind, [], wholeLine(expression2, "comment"));
       }
       try {
-        const { normalized, map } = normalizeLine(expression2, format);
-        const [node, warningsNormalized] = parse(lex(normalized, knownVars));
-        const isTotal = node instanceof Sum;
-        const result = evaluateWithScope(
-          () => node.evaluate({
-            rates,
+        let outcome;
+        let highlight;
+        let warnings;
+        if (mode === "datetime") {
+          const { result, markup, assignedVariable } = evaluateDateLine(expression2, {
+            now,
+            format,
             answers,
-            line: lineIndex
-          })
-        );
-        answers.push(result);
-        updateVars(knownVars, node);
-        if (node instanceof Assignment) {
-          const name = tokenToVariableName(node.variable);
-          scope[name] = result;
+            line: lineIndex,
+            vars,
+            knownVars
+          });
+          if (assignedVariable != void 0) knownVars.push(assignedVariable);
+          outcome = { result, markup, warnings: [], isAggregate: false };
+          highlight = buildHighlightSegments(expression2, markup);
+          warnings = [];
+          addHints(highlight, expression2, vars, answers, lineIndex, format, assignedVariable);
+        } else {
+          const { normalized, map } = normalizeLine(expression2, format);
+          const [node, parseWarnings] = parse(lex2(normalized, knownVars));
+          const result = node.evaluate(createContext({ rates, answers, line: lineIndex, vars, aggregateLines }));
+          if (node instanceof Assignment) {
+            knownVars.push(tokenToVariableName(node.variable));
+          }
+          outcome = { result, markup: node.highlight(), warnings: parseWarnings, isAggregate: node instanceof Aggregate };
+          highlight = mapSegmentsToOriginal(buildHighlightSegments(normalized, outcome.markup), map, expression2.length);
+          warnings = mapWarningsToOriginal(parseWarnings, map, expression2.length);
+          const assigned = node instanceof Assignment ? tokenToVariableName(node.variable) : void 0;
+          addHints(highlight, expression2, vars, answers, lineIndex, format, assigned);
         }
-        const formatted = formatResult(result, format);
-        const highlightNormalized = buildHighlightSegments(normalized, node.highlight());
-        const highlight = mapSegmentsToOriginal(highlightNormalized, map, expression2.length);
-        const warnings = mapWarningsToOriginal(warningsNormalized, map, expression2.length);
-        return {
-          expression: expression2,
-          result: formatted.text,
-          kind: isTotal ? "total" : formatted.kind,
-          warnings,
-          highlight
-        };
+        answers.push(outcome.result);
+        if (outcome.isAggregate) aggregateLines.add(lineIndex);
+        const formatted = formatResult(outcome.result, format);
+        const kind = outcome.isAggregate ? "total" : formatted.kind;
+        const comment = commentSegment(expression2);
+        if (comment) highlight.push(comment);
+        return line(expression2, formatted.text, formatted.raw, kind, warnings, highlight);
       } catch (error) {
         const message = error instanceof Error ? error.message : "Unknown error";
         answers.push(new Nothing());
-        return {
-          expression: expression2,
-          result: `Error: ${message}`,
-          kind: "error",
-          warnings: [],
-          highlight: []
-        };
+        return line(expression2, message, "", "error", [], []);
       }
     });
   }
+  function line(expression2, result, raw, kind, warnings, highlight) {
+    return { expression: expression2, result, raw, kind, warnings, highlight };
+  }
+  function addHints(segments, expression2, vars, answers, line2, format, assigned) {
+    let skippedAssignment = false;
+    for (const segment of segments) {
+      const word2 = expression2.slice(segment.start, segment.end).toLowerCase();
+      let value;
+      if (segment.tag === "variable") {
+        if (assigned != void 0 && !skippedAssignment && word2 === assigned) {
+          skippedAssignment = true;
+          continue;
+        }
+        value = vars.get(word2);
+      } else if (segment.tag === "reference") {
+        try {
+          value = resolveReference(word2, answers, line2);
+        } catch {
+          value = void 0;
+        }
+      }
+      if (value == void 0) continue;
+      const text = formatResult(value, format).text;
+      if (text) segment.hint = text;
+    }
+  }
+  function wholeLine(expression2, tag) {
+    return expression2.length > 0 ? [{ start: 0, end: expression2.length, tag }] : [];
+  }
+  function commentSegment(expression2) {
+    const index = expression2.indexOf("//");
+    if (index === -1) return void 0;
+    return { start: index, end: expression2.length, tag: "comment" };
+  }
   function formatResult(result, format) {
-    const kind = result?.kind;
-    if (kind === "numbr") {
-      const value = result.value;
-      const currency = result.currency;
-      const formatted = formatWithGrouping(value, format, 2);
+    if (result instanceof Numbr) {
+      const info = result.currency ? findCurrencyInfo(result.currency) : void 0;
+      const decimals = info?.dp ?? 2;
+      const formatted = result.currency ? formatNumber(result.value, format, { minDecimals: Math.min(decimals, 2), maxDecimals: decimals }) : formatNumber(result.value, format, { maxDecimals: 6 });
       return {
-        text: currency ? `${formatted} ${currency}` : formatted,
+        text: result.currency ? `${formatted} ${result.currency}` : formatted,
+        raw: result.value.toString(),
         kind: "numbr"
       };
     }
-    if (kind === "percent") {
-      const value = result.value;
+    if (result instanceof Percent) {
       return {
-        text: `${formatWithGrouping(value, format, 2)}%`,
+        text: `${formatNumber(result.value, format, { maxDecimals: 6 })}%`,
+        raw: `${result.value.toString()}%`,
         kind: "percent"
       };
     }
-    if (kind === "header") {
-      return {
-        text: result.title ?? "",
-        kind: "header"
-      };
+    if (result instanceof DateValue) {
+      const text = formatDate(result, format);
+      return { text, raw: formatDate(result, format, false), kind: "date" };
     }
-    if (kind === "nil") {
-      return {
-        text: "",
-        kind: "nothing"
-      };
+    if (result instanceof TimeValue) {
+      const text = formatTime(result);
+      return { text, raw: text, kind: "time" };
     }
-    return {
-      text: "",
-      kind: typeof kind === "string" ? kind : "unknown"
-    };
-  }
-  function formatWithGrouping(value, format, decimals = 2) {
-    const rounded = value.round(decimals);
-    const fixed = rounded.toFixed(decimals);
-    const negative = fixed.startsWith("-");
-    const unsigned = negative ? fixed.slice(1) : fixed;
-    const [integer, fraction] = unsigned.split(".");
-    const groupedInteger = addThousands(integer, format.thousand);
-    const text = fraction != void 0 && decimals > 0 ? `${groupedInteger}${format.decimal}${fraction}` : groupedInteger;
-    return negative ? `-${text}` : text;
-  }
-  function addThousands(integer, separator) {
-    if (!separator || integer.length <= 3) return integer;
-    return integer.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
+    if (result instanceof DateTimeValue) {
+      const text = formatDateTime(result, format);
+      return { text, raw: text, kind: "datetime" };
+    }
+    if (result instanceof Duration) {
+      const text = formatDuration(result, format);
+      return { text, raw: text, kind: "duration" };
+    }
+    if (result instanceof Header) {
+      return { text: result.title, raw: "", kind: "header" };
+    }
+    return { text: "", raw: "", kind: "nothing" };
   }
   function buildHighlightSegments(text, markup) {
     if (!markup || markup.length === 0 || text.length === 0) {
@@ -2719,26 +3840,26 @@ var NumbrRuntime = (() => {
     }
     return segments;
   }
-  function normalizeLine(line, format) {
+  function normalizeLine(line2, format) {
     const map = [];
     if (format.decimal === "." && format.thousand === ",") {
-      for (let i = 0; i < line.length; i++) {
+      for (let i = 0; i < line2.length; i++) {
         map.push(i);
       }
-      return { normalized: line, map };
+      return { normalized: line2, map };
     }
     let normalized = "";
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i];
+    for (let i = 0; i < line2.length; i++) {
+      const ch = line2[i];
       if (ch === format.decimal) {
         normalized += ".";
         map.push(i);
         continue;
       }
       if (ch === format.thousand) {
-        const prev = line[i - 1];
-        const next = line[i + 1];
-        if (isDigit(prev) && isDigit(next)) {
+        const prev = line2[i - 1];
+        const next = line2[i + 1];
+        if (isDigit2(prev) && isDigit2(next)) {
           continue;
         }
       }
@@ -2747,7 +3868,7 @@ var NumbrRuntime = (() => {
     }
     return { normalized, map };
   }
-  function isDigit(ch) {
+  function isDigit2(ch) {
     return ch !== void 0 && ch >= "0" && ch <= "9";
   }
   function mapIndexStart(index, map, originalLength) {
@@ -2778,17 +3899,19 @@ var NumbrRuntime = (() => {
   }
 
   // web/runtime-client.ts
-  var target = typeof window !== "undefined" ? window : globalThis;
-  target.NumbrRuntime = {
-    evaluate(text, formatKey) {
+  var api = {
+    evaluate(text, options = {}) {
       return evaluateText(text, {
-        formatKey,
+        formatKey: options.formatKey,
+        mode: options.mode,
+        now: options.now,
         rates: defaultRates
       });
     },
     formatPresets,
-    defaultFormatKey
+    defaultFormatKey,
+    defaultMode
   };
-  return __toCommonJS(runtime_client_exports);
+  globalThis.NumbrRuntime = api;
 })();
 //# sourceMappingURL=numbr.js.map

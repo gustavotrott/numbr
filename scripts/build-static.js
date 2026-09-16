@@ -10,6 +10,7 @@ rmSync(distDir, {recursive: true, force: true});
 mkdirSync(distDir, {recursive: true});
 
 for (const entry of readdirSync(publicDir)) {
+  if (entry.endsWith('.map')) continue;
   const source = join(publicDir, entry);
   const target = join(distDir, entry);
   cpSync(source, target, {recursive: true});
