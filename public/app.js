@@ -399,6 +399,17 @@
     flash(ok ? 'Share link copied' : 'Could not copy the link')
   })
 
+  // --- New pad ------------------------------------------------------------------
+  // Clearing is a normal edit, so one undo brings the previous text back.
+
+  document.getElementById('new').addEventListener('click', () => {
+    input.focus()
+    if (input.value.length === 0) return
+    insertText('', 0, input.value.length)
+    workspace.scrollTop = 0
+    flash('New pad · undo restores the previous one')
+  })
+
   function importFromHash() {
     const match = /[#&]d=([A-Za-z0-9_-]+)/.exec(location.hash)
     if (!match) return false

@@ -175,6 +175,17 @@ main {
   color: #fff;
 }
 
+.toolbar button.quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.toolbar button.quiet:hover {
+  border-color: var(--border);
+  color: var(--text);
+}
+
 .segmented {
   display: flex;
   padding: 2px;
