@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#eef0f4">
   <title>Numbr Playground</title>
   <link rel="stylesheet" href="./styles.css">
   <script src="./numbr.js"></script>
@@ -14,47 +15,61 @@
         <h1>Numbr</h1>
         <span>notes and answers, side by side</span>
       </div>
-      <div class="toolbar">
-        <label>Mode
-          <select id="mode">
-            <option value="numbers">Numbers</option>
-            <option value="datetime">Date &amp; time</option>
-          </select>
-        </label>
-        <label>Format
-          <select id="number-format">
-            <option value="dot-thousand">1,234.56 · mm/dd/yyyy</option>
-            <option value="comma-decimal">1.234,56 · dd/mm/yyyy</option>
-          </select>
-        </label>
+      <div class="toolbar toolbar-main">
+        <div class="segmented" id="mode-switch" role="group" aria-label="Mode">
+          <button type="button" data-mode="numbers" title="Numbers mode">Numbers</button>
+          <button type="button" data-mode="datetime" title="Date &amp; time mode">Date &amp; time</button>
+        </div>
+        <select id="mode" hidden>
+          <option value="numbers">Numbers</option>
+          <option value="datetime">Date &amp; time</option>
+        </select>
+        <select id="number-format" aria-label="Number and date format" title="Number and date format">
+          <option value="dot-thousand">1,234.56 · mm/dd/yyyy</option>
+          <option value="comma-decimal">1.234,56 · dd/mm/yyyy</option>
+        </select>
+      </div>
+      <div class="toolbar toolbar-actions">
         <button id="theme" type="button" title="Theme">◐ Auto</button>
         <button id="share" type="button" title="Copy a link to this document">Share</button>
         <button id="help" type="button" class="primary" title="Help (Ctrl+/ or F1)">? Help</button>
       </div>
     </header>
 
-    <section class="workspace">
+    <section class="workspace" id="workspace">
       <div class="column editor-column">
         <div class="column-header">Editor <span class="hint" id="editor-hint">Numbers mode</span></div>
         <div class="editor-shell">
           <div class="gutter" id="gutter" aria-hidden="true"></div>
           <div class="editor-body">
             <pre id="highlight" aria-hidden="true"></pre>
-            <textarea id="input" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+            <textarea id="input" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Editor"></textarea>
           </div>
         </div>
       </div>
       <div class="column result-column">
+        <div class="divider" id="divider" role="separator" aria-orientation="vertical" title="Drag to resize · double-click to reset"></div>
         <div class="column-header">Result <span class="hint">click to copy</span></div>
         <div class="results" id="results"></div>
       </div>
     </section>
+
+    <!-- Touch devices: the answer of the current line and the keys phone keyboards hide. -->
+    <div class="dock" id="dock">
+      <button class="dock-result" id="dock-result" type="button" title="Tap to copy">
+        <span class="dock-label" id="dock-label">Line 1</span>
+        <span class="dock-value nothing" id="dock-value">—</span>
+      </button>
+      <div class="dock-keys" id="dock-keys"></div>
+    </div>
 
     <footer class="status">
       <span id="status" data-state="idle">Loading…</span>
       <span id="status-right"></span>
     </footer>
   </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <dialog id="help-dialog">
     <div class="help-header">

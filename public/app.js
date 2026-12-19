@@ -15,11 +15,21 @@
   const helpDialog = document.getElementById('help-dialog')
   const helpClose = document.getElementById('help-close')
   const editorHint = document.getElementById('editor-hint')
+  const workspace = document.getElementById('workspace')
+  const divider = document.getElementById('divider')
+  const modeSwitch = document.getElementById('mode-switch')
+  const dockResult = document.getElementById('dock-result')
+  const dockLabel = document.getElementById('dock-label')
+  const dockValue = document.getElementById('dock-value')
+  const dockKeys = document.getElementById('dock-keys')
+  const toast = document.getElementById('toast')
+  const themeMeta = document.querySelector('meta[name="theme-color"]')
 
   const STORAGE = {
     mode: 'numbr-mode',
     format: 'numbr-format',
     theme: 'numbr-theme',
+    resultWidth: 'numbr-result-width',
     doc: (mode) => `numbr-document-${mode}`,
     legacyDoc: 'numbr-document',
   }
@@ -109,6 +119,14 @@
     return modeSelect.value === 'datetime' ? 'datetime' : 'numbers'
   }
 
+  let toastHandle = null
+  function flash(message) {
+    toast.textContent = message
+    toast.classList.add('show')
+    clearTimeout(toastHandle)
+    toastHandle = setTimeout(() => toast.classList.remove('show'), 1800)
+  }
+
   // --- Rendering --------------------------------------------------------------
 
   function buildLineHtml(text, segments, kind, index) {
@@ -168,8 +186,7 @@
       const value = document.createElement('div')
       value.className = `row-value ${line.kind || 'nothing'}`
       value.textContent = line.result || ''
-      if (line.raw && line.raw !== line.result) value.title = line.raw
-      if (line.kind === 'error') value.title = line.result
+      value.title = line.raw && line.raw !== line.result ? line.raw : (line.result || '')
 
       row.appendChild(value)
       results.appendChild(row)
@@ -188,9 +205,8 @@
       if (gutterRows[i]) gutterRows[i].style.height = `${h}px`
       if (resultRows[i]) resultRows[i].style.height = `${h}px`
     }
-    const minHeight = 300
-    const height = Math.max(total, minHeight)
-    highlight.parentElement.style.height = `${height}px`
+    // A minimum, not a height: the editor still stretches to fill the workspace.
+    highlight.parentElement.style.minHeight = `${total}px`
   }
 
   function render(text, lineInfo) {
@@ -215,6 +231,33 @@
       if (previous >= 0 && container.children[previous]) container.children[previous].classList.remove('active')
       if (line >= 0 && container.children[line]) container.children[line].classList.add('active')
     }
+    updateDock()
+  }
+
+  /** Scrolls the workspace just enough to show the line being edited. */
+  function revealActiveLine() {
+    const row = highlight.children[activeLine]
+    if (!row) return
+    const box = workspace.getBoundingClientRect()
+    const header = workspace.querySelector('.column-header')
+    const top = box.top + (header ? header.offsetHeight : 0)
+    const rect = row.getBoundingClientRect()
+    if (rect.top < top) workspace.scrollTop -= top - rect.top + 8
+    else if (rect.bottom > box.bottom) workspace.scrollTop += rect.bottom - box.bottom + 8
+  }
+
+  // --- Dock: the current answer, always in view on touch devices ----------------
+
+  const SILENT_KINDS = ['nothing', 'header', 'description', 'error', 'comment']
+
+  function updateDock() {
+    const index = Math.max(activeLine, 0)
+    const line = lastLines[index]
+    const kind = line && line.kind ? line.kind : 'nothing'
+    const shown = line && line.result && (kind === 'error' || !SILENT_KINDS.includes(kind))
+    dockLabel.textContent = `Line ${index + 1}`
+    dockValue.textContent = shown ? line.result : '—'
+    dockValue.className = `dock-value ${shown ? kind : 'nothing'}`
   }
 
   // --- Evaluation -------------------------------------------------------------
@@ -234,6 +277,7 @@
         ? `${errors} line${errors === 1 ? '' : 's'} with errors.`
         : 'Ready.'
       render(text, lastLines)
+      updateDock()
     } catch (error) {
       status.dataset.state = 'error'
       status.textContent = error instanceof Error ? error.message : 'Evaluation failed.'
@@ -245,6 +289,7 @@
     renderHighlight(text, lastLines)
     syncRowHeights()
     updateActiveLine(true)
+    revealActiveLine()
     if (debounceHandle) clearTimeout(debounceHandle)
     debounceHandle = setTimeout(() => evaluateNow(text), 120)
   }
@@ -270,6 +315,10 @@
     write(STORAGE.mode, mode)
     input.placeholder = PLACEHOLDER[mode]
     editorHint.textContent = mode === 'datetime' ? 'Date & time mode' : 'Numbers mode'
+    for (const button of modeSwitch.children) {
+      button.setAttribute('aria-pressed', String(button.dataset.mode === mode))
+    }
+    renderDockKeys(mode)
     if (!keepText) input.value = loadDocument(mode)
     previousValue = input.value
     resetHistory()
@@ -290,6 +339,7 @@
     themeButton.textContent = theme === 'auto' ? '◐ Auto' : effective === 'dark' ? '☾ Dark' : '☀ Light'
     themeButton.title = 'Theme: ' + theme + ' (click to change)'
     write(STORAGE.theme, theme)
+    if (themeMeta) themeMeta.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()
   }
 
   themeButton.addEventListener('click', () => {
@@ -346,6 +396,7 @@
     const ok = await copyText(url)
     status.dataset.state = 'idle'
     status.textContent = ok ? 'Share link copied to clipboard.' : 'Could not copy. Link: ' + url
+    flash(ok ? 'Share link copied' : 'Could not copy the link')
   })
 
   function importFromHash() {
@@ -379,14 +430,9 @@
     event.preventDefault()
   })
 
-  results.addEventListener('click', async (event) => {
-    const row = event.target.closest('.result-row')
-    if (!row) return
-    const index = Number(row.dataset.line)
+  async function copyLine(index, host) {
     const line = lastLines[index]
-    if (!line || !line.result || ['nothing', 'header', 'description', 'error', 'comment'].includes(line.kind)) {
-      return
-    }
+    if (!line || !line.result || SILENT_KINDS.includes(line.kind)) return
     const value = line.raw || line.result
     const ok = await copyText(value)
     if (ok) {
@@ -394,9 +440,92 @@
       const badge = document.createElement('span')
       badge.className = 'copied'
       badge.textContent = 'Copied'
-      row.appendChild(badge)
+      host.appendChild(badge)
       setTimeout(() => badge.remove(), 1300)
     }
+  }
+
+  results.addEventListener('click', (event) => {
+    const row = event.target.closest('.result-row')
+    if (row) copyLine(Number(row.dataset.line), row)
+  })
+
+  // Pointing at an answer lights up the line it belongs to.
+  let hoveredLine = null
+  function setHoveredLine(row) {
+    const target = row ? highlight.children[Number(row.dataset.line)] : null
+    if (target === hoveredLine) return
+    if (hoveredLine) hoveredLine.classList.remove('hover')
+    if (target) target.classList.add('hover')
+    hoveredLine = target || null
+  }
+  results.addEventListener('mouseover', (event) => setHoveredLine(event.target.closest('.result-row')))
+  results.addEventListener('mouseleave', () => setHoveredLine(null))
+
+  dockResult.addEventListener('mousedown', (event) => event.preventDefault())
+  dockResult.addEventListener('click', () => copyLine(Math.max(activeLine, 0), dockResult))
+
+  // --- Dock keys ----------------------------------------------------------------
+  // Operators and words that phone keyboards bury two layers deep, plus undo and
+  // redo, which have no gesture on touch because the editor keeps its own history.
+
+  const DOCK_KEYS = {
+    numbers: ['+', '-', '*', '/', '(', ')', '%', '^', '=', '$', ':', 'prev', 'sum', 'avg', 'in', 'of'],
+    datetime: ['+', '-', ':', '/', '(', ')', '=', 'today', 'now', 'days', 'hours', 'min', 'weeks', 'prev', 'in', 'ago'],
+  }
+  const KEY_LABELS = {'*': '×', '/': '÷', '-': '−'}
+
+  function renderDockKeys(mode) {
+    const actions = [
+      ['undo', '↶', 'Undo'],
+      ['redo', '↷', 'Redo'],
+      ['prevline', '↵ prev', 'New line starting with prev'],
+    ]
+    let html = ''
+    for (const [action, label, title] of actions) {
+      html += `<button type="button" class="action" data-action="${action}" title="${title}" aria-label="${title}">${label}</button>`
+    }
+    html += '<span class="sep"></span>'
+    for (const key of DOCK_KEYS[mode]) {
+      const word = /^[a-z]/.test(key)
+      const label = mode === 'numbers' && KEY_LABELS[key] ? KEY_LABELS[key] : key
+      html += `<button type="button"${word ? ' class="word"' : ''} data-key="${escapeHtml(key)}">${escapeHtml(label)}</button>`
+    }
+    html += '<span class="sep"></span>'
+    html += '<button type="button" class="action" data-action="hide" title="Hide keyboard" aria-label="Hide keyboard">⌄</button>'
+    dockKeys.innerHTML = html
+    dockKeys.scrollLeft = 0
+    updateHistoryButtons()
+  }
+
+  function updateHistoryButtons() {
+    const undo = dockKeys.querySelector('[data-action="undo"]')
+    const redo = dockKeys.querySelector('[data-action="redo"]')
+    if (undo) undo.disabled = undoIndex <= 0
+    if (redo) redo.disabled = undoIndex >= undoStack.length - 1
+  }
+
+  /** Words get the spaces they need around them; symbols go in as they are. */
+  function insertKey(key) {
+    if (!/^[a-z]/.test(key)) return insertText(key)
+    const before = input.value.slice(0, input.selectionStart)
+    const lead = before.length === 0 || /[\s(]$/.test(before) ? '' : ' '
+    insertText(lead + key + ' ')
+  }
+
+  // Keeps the focus (and so the on-screen keyboard) on the editor.
+  dockKeys.addEventListener('mousedown', (event) => event.preventDefault())
+
+  dockKeys.addEventListener('click', (event) => {
+    const button = event.target.closest('button')
+    if (!button) return
+    const action = button.dataset.action
+    if (action === 'hide') return input.blur()
+    if (document.activeElement !== input) input.focus()
+    if (action === 'undo') travelHistory(-1)
+    else if (action === 'redo') travelHistory(1)
+    else if (action === 'prevline') insertAtCursorLineEnd('\nprev ')
+    else insertKey(button.dataset.key)
   })
 
   input.addEventListener('paste', (event) => {
@@ -522,6 +651,7 @@
     undoStack = [snapshot()]
     undoIndex = 0
     lastEditKind = 'other'
+    updateHistoryButtons()
   }
 
   /** Single characters typed or deleted in a row collapse into one history step. */
@@ -552,6 +682,7 @@
     }
     lastEditKind = kind
     lastEditTime = now
+    updateHistoryButtons()
   }
 
   function travelHistory(step) {
@@ -567,6 +698,7 @@
     restoringHistory = false
     previousValue = state.value
     lastEditKind = 'other'
+    updateHistoryButtons()
     persistDocument()
     scheduleEvaluation()
   }
@@ -645,10 +777,17 @@
     highlight.scrollTop = input.scrollTop
   })
 
-  modeSelect.addEventListener('change', () => {
+  function switchMode(mode) {
+    if (mode === currentMode()) return
     persistDocumentFor(previousMode)
-    previousMode = modeSelect.value
-    applyMode(modeSelect.value)
+    previousMode = mode
+    applyMode(mode)
+    workspace.scrollTop = 0
+  }
+
+  modeSwitch.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-mode]')
+    if (button) switchMode(button.dataset.mode)
   })
 
   let previousMode = 'numbers'
@@ -665,6 +804,82 @@
   window.addEventListener('resize', () => {
     syncRowHeights()
   })
+
+  // Web fonts and the answers column settling can change where lines wrap.
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(() => syncRowHeights()).observe(highlight)
+  }
+
+  // --- Viewport: stay above the on-screen keyboard ------------------------------
+
+  const viewport = window.visualViewport
+  let tallest = 0
+  let tallestWidth = 0
+
+  function syncViewport() {
+    if (!viewport || Math.abs(viewport.scale - 1) > 0.01) return // pinch-zoomed: leave the layout alone
+    const root = document.documentElement
+    root.style.setProperty('--app-height', `${viewport.height}px`)
+    // A rotation starts a new baseline for telling whether the keyboard is up.
+    if (viewport.width !== tallestWidth) {
+      tallestWidth = viewport.width
+      tallest = 0
+    }
+    tallest = Math.max(tallest, viewport.height)
+    root.classList.toggle('kb-open', tallest - viewport.height > 120)
+    // iOS pans the page under the keyboard instead of resizing it.
+    if (viewport.offsetTop > 0 || window.scrollY > 0) window.scrollTo(0, 0)
+    syncRowHeights()
+    if (document.activeElement === input) revealActiveLine()
+  }
+
+  if (viewport) {
+    viewport.addEventListener('resize', syncViewport)
+    viewport.addEventListener('scroll', syncViewport)
+    syncViewport()
+  }
+
+  // iOS zooms the page when a field with text under 16px gets the focus.
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  if (isIOS) {
+    const meta = document.querySelector('meta[name="viewport"]')
+    if (meta) meta.content += ', maximum-scale=1'
+  }
+
+  // --- Resizable answers column ------------------------------------------------
+
+  function setResultWidth(px) {
+    if (px) workspace.style.setProperty('--result-width', `${px}px`)
+    else workspace.style.removeProperty('--result-width')
+    syncRowHeights()
+  }
+
+  divider.addEventListener('pointerdown', (event) => {
+    event.preventDefault()
+    divider.setPointerCapture(event.pointerId)
+    divider.classList.add('dragging')
+  })
+
+  divider.addEventListener('pointermove', (event) => {
+    if (!divider.hasPointerCapture(event.pointerId)) return
+    setResultWidth(Math.round(workspace.getBoundingClientRect().right - event.clientX))
+  })
+
+  for (const eventName of ['pointerup', 'pointercancel']) {
+    divider.addEventListener(eventName, () => {
+      if (!divider.classList.contains('dragging')) return
+      divider.classList.remove('dragging')
+      write(STORAGE.resultWidth, workspace.style.getPropertyValue('--result-width').replace('px', ''))
+    })
+  }
+
+  divider.addEventListener('dblclick', () => {
+    setResultWidth(0)
+    write(STORAGE.resultWidth, '')
+  })
+
+  const storedWidth = parseInt(read(STORAGE.resultWidth) || '', 10)
+  if (storedWidth > 0) setResultWidth(storedWidth)
 
   // --- Help -------------------------------------------------------------------
 
@@ -684,11 +899,7 @@
     if (!button) return
     const mode = button.dataset.mode
     const example = button.dataset.example
-    if (mode && mode !== currentMode()) {
-      persistDocumentFor(previousMode)
-      previousMode = mode
-      applyMode(mode)
-    }
+    if (mode) switchMode(mode)
     helpDialog.close()
     const separator = input.value.length === 0 || input.value.endsWith('\n') ? '' : '\n'
     input.setRangeText(separator + example, input.value.length, input.value.length, 'end')
@@ -704,10 +915,7 @@
     }
     if (meta && event.shiftKey && (event.key === 'M' || event.key === 'm')) {
       event.preventDefault()
-      const next = currentMode() === 'numbers' ? 'datetime' : 'numbers'
-      persistDocumentFor(previousMode)
-      previousMode = next
-      applyMode(next)
+      switchMode(currentMode() === 'numbers' ? 'datetime' : 'numbers')
     }
     if (event.key === 'Escape' && helpDialog.open) helpDialog.close()
   })
@@ -766,7 +974,8 @@
 
   function start() {
     applyMode(initialMode, imported)
-    input.focus()
+    // On touch devices focusing would pop the keyboard over the document.
+    if (!window.matchMedia || !window.matchMedia('(pointer: coarse)').matches) input.focus()
     updateActiveLine(true)
   }
 
