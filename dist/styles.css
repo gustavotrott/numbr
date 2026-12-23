@@ -1269,7 +1269,6 @@ dialog::backdrop {
   }
 
   .print-sheet .print-answer {
-    width: 36%;
     padding-left: 12px;
     padding-right: 12px;
     text-align: right;
@@ -1277,6 +1276,7 @@ dialog::backdrop {
   }
 
   .print-sheet td.print-answer {
+    width: calc(var(--answer-chars, 16) * 1ch + 46px);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
