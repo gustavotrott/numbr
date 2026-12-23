@@ -1,6 +1,7 @@
 import {currencySigns} from '../currencies'
 import {allOperators, constants, functions, operators} from '../operators'
 import {findCommentStart, findDescriptionColon, isReferenceWord} from '../shared'
+import {compoundUnitLength, findUnit} from '../units'
 import {findVars, Varname} from './variables'
 
 const EOF = ''
@@ -165,6 +166,12 @@ function root(l: Lexer) {
     return root
   }
 
+  if ((ch == 'R' || ch == 'r') && l.peek() == '$') {
+    l.next()
+    l.emit('word')
+    return root
+  }
+
   if ('0' <= ch && ch <= '9') {
     l.backup()
     return number
@@ -246,6 +253,12 @@ function number(l: Lexer) {
 }
 
 function word(l: Lexer) {
+  let compound = compoundUnitLength(l.code.slice(l.start, l.start + 6).join(''))
+  if (compound > 0) {
+    l.end = l.start + compound
+    l.emit('word')
+    return root
+  }
   while (isAlphabetic(l.next())) {
   }
   l.backup()
@@ -271,6 +284,9 @@ function scanNumber(l: Lexer) {
   if (l.accept(/\./)) {
     l.acceptRun(digits)
   }
+  // `5k` is five thousand, but `5km` and `5kg` are units.
+  let suffix = l.code.slice(l.end).join('').match(/^\p{L}+/u)
+  if (suffix && suffix[0].length > 1 && findUnit(suffix[0])) return
   l.accept(/[kM]/)
 }
 

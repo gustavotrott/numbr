@@ -1,4 +1,4 @@
-import type {CurrencyRates} from './currencies'
+import type {CurrencyCode, CurrencyRates} from './currencies'
 import {findCurrencyInfo} from './currencies'
 import {evaluateDateLine} from './datetime/engine'
 import {formatDate, formatDateTime, formatDuration, formatTime} from './datetime/format'
@@ -38,15 +38,26 @@ export type EvaluatedLine = {
   highlight: HighlightSegment[]
 }
 
-export const defaultRates: CurrencyRates = {
-  USD: 1,
-  EUR: 0.92,
-  GBP: 1.23,
-  RUB: 0.013,
-  THB: 0.027,
-  BTC: 60000,
-  ETH: 3000,
-} as CurrencyRates
+/**
+ * Turns quotes in units per US dollar, the way providers publish them (5.66 BRL),
+ * into what the evaluator uses: how many dollars one unit of each is worth.
+ */
+export function ratesFromUsdQuotes(perUsd: Record<string, number>): CurrencyRates {
+  const rates = {} as CurrencyRates
+  for (const [code, value] of Object.entries(perUsd)) {
+    if (typeof value === 'number' && isFinite(value) && value > 0) {
+      rates[code.toUpperCase() as CurrencyCode] = 1 / value
+    }
+  }
+  rates['USD' as CurrencyCode] = 1
+  return rates
+}
+
+const snapshot: { date: string, perUsd: Record<string, number> } = require('./data/rates.json')
+
+/** Rates bundled with the app, used until fresh ones are available. */
+export const defaultRates: CurrencyRates = ratesFromUsdQuotes(snapshot.perUsd)
+export const defaultRatesDate = snapshot.date
 
 export type EvaluateOptions = {
   mode?: Mode
@@ -200,6 +211,13 @@ function commentSegment(expression: string): HighlightSegment | undefined {
 }
 
 function formatResult(result: Result, format: FormatConfig): { text: string, raw: string, kind: string } {
+  if (result instanceof Numbr && result.unit) {
+    return {
+      text: `${formatNumber(result.value, format, {maxDecimals: 6})} ${result.unit.id}`,
+      raw: result.value.toString(),
+      kind: 'numbr',
+    }
+  }
   if (result instanceof Numbr) {
     const info = result.currency ? findCurrencyInfo(result.currency) : undefined
     const decimals = info?.dp ?? 2

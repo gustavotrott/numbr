@@ -17,7 +17,7 @@ export function findVars(code: string, vars: Varname[]) {
   let map = new Map<number, number>()
   if (vars.length == 0) return map
   vars.sort((a, b) => b.length - a.length)
-  let regex = new RegExp(vars.join('|'), 'ig')
+  let regex = new RegExp(`(?:${vars.join('|')})(?![\\p{L}\\p{N}_])`, 'igu')
   let matches = code.matchAll(regex)
   for (let m of matches) {
     if (m.index != undefined) map.set(m.index, m.index + m[0].length)

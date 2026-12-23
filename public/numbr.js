@@ -1,5 +1,5 @@
 "use strict";
-(() => {
+var NumbrBundle = (() => {
   var __create = Object.create;
   var __defProp = Object.defineProperty;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -25,6 +25,7 @@
     isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
     mod
   ));
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
   // data/currencies.json
   var require_currencies = __commonJS({
@@ -1131,37 +1132,37 @@
     "node_modules/big.js/big.js"(exports, module) {
       (function(GLOBAL) {
         "use strict";
-        var Big4, DP = 20, RM = 1, MAX_DP = 1e6, MAX_POWER = 1e6, NE = -7, PE = 21, STRICT = false, NAME = "[big.js] ", INVALID = NAME + "Invalid ", INVALID_DP = INVALID + "decimal places", INVALID_RM = INVALID + "rounding mode", DIV_BY_ZERO = NAME + "Division by zero", P = {}, UNDEFINED = void 0, NUMERIC = /^-?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i;
+        var Big5, DP = 20, RM = 1, MAX_DP = 1e6, MAX_POWER = 1e6, NE = -7, PE = 21, STRICT = false, NAME = "[big.js] ", INVALID = NAME + "Invalid ", INVALID_DP = INVALID + "decimal places", INVALID_RM = INVALID + "rounding mode", DIV_BY_ZERO = NAME + "Division by zero", P = {}, UNDEFINED = void 0, NUMERIC = /^-?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i;
         function _Big_() {
-          function Big5(n) {
+          function Big6(n) {
             var x = this;
-            if (!(x instanceof Big5)) return n === UNDEFINED ? _Big_() : new Big5(n);
-            if (n instanceof Big5) {
+            if (!(x instanceof Big6)) return n === UNDEFINED ? _Big_() : new Big6(n);
+            if (n instanceof Big6) {
               x.s = n.s;
               x.e = n.e;
               x.c = n.c.slice();
             } else {
               if (typeof n !== "string") {
-                if (Big5.strict === true) {
+                if (Big6.strict === true) {
                   throw TypeError(INVALID + "number");
                 }
                 n = n === 0 && 1 / n < 0 ? "-0" : String(n);
               }
               parse2(x, n);
             }
-            x.constructor = Big5;
+            x.constructor = Big6;
           }
-          Big5.prototype = P;
-          Big5.DP = DP;
-          Big5.RM = RM;
-          Big5.NE = NE;
-          Big5.PE = PE;
-          Big5.strict = STRICT;
-          Big5.roundDown = 0;
-          Big5.roundHalfUp = 1;
-          Big5.roundHalfEven = 2;
-          Big5.roundUp = 3;
-          return Big5;
+          Big6.prototype = P;
+          Big6.DP = DP;
+          Big6.RM = RM;
+          Big6.NE = NE;
+          Big6.PE = PE;
+          Big6.strict = STRICT;
+          Big6.roundDown = 0;
+          Big6.roundHalfUp = 1;
+          Big6.roundHalfEven = 2;
+          Big6.roundUp = 3;
+          return Big6;
         }
         function parse2(x, n) {
           var e, i, nl;
@@ -1256,7 +1257,7 @@
           return k == l ? 0 : k > l ^ isneg ? 1 : -1;
         };
         P.div = function(y) {
-          var x = this, Big5 = x.constructor, a = x.c, b = (y = new Big5(y)).c, k = x.s == y.s ? 1 : -1, dp = Big5.DP;
+          var x = this, Big6 = x.constructor, a = x.c, b = (y = new Big6(y)).c, k = x.s == y.s ? 1 : -1, dp = Big6.DP;
           if (dp !== ~~dp || dp < 0 || dp > MAX_DP) {
             throw Error(INVALID_DP);
           }
@@ -1309,7 +1310,7 @@
             q.e--;
             p--;
           }
-          if (qi > p) round(q, p, Big5.RM, r[0] !== UNDEFINED);
+          if (qi > p) round(q, p, Big6.RM, r[0] !== UNDEFINED);
           return q;
         };
         P.eq = function(y) {
@@ -1328,7 +1329,7 @@
           return this.cmp(y) < 1;
         };
         P.minus = P.sub = function(y) {
-          var i, j, t, xlty, x = this, Big5 = x.constructor, a = x.s, b = (y = new Big5(y)).s;
+          var i, j, t, xlty, x = this, Big6 = x.constructor, a = x.s, b = (y = new Big6(y)).s;
           if (a != b) {
             y.s = -b;
             return x.plus(y);
@@ -1338,7 +1339,7 @@
             if (yc[0]) {
               y.s = -b;
             } else if (xc[0]) {
-              y = new Big5(x);
+              y = new Big6(x);
             } else {
               y.s = 1;
             }
@@ -1393,7 +1394,7 @@
           return y;
         };
         P.mod = function(y) {
-          var ygtx, x = this, Big5 = x.constructor, a = x.s, b = (y = new Big5(y)).s;
+          var ygtx, x = this, Big6 = x.constructor, a = x.s, b = (y = new Big6(y)).s;
           if (!y.c[0]) {
             throw Error(DIV_BY_ZERO);
           }
@@ -1401,18 +1402,18 @@
           ygtx = y.cmp(x) == 1;
           x.s = a;
           y.s = b;
-          if (ygtx) return new Big5(x);
-          a = Big5.DP;
-          b = Big5.RM;
-          Big5.DP = Big5.RM = 0;
+          if (ygtx) return new Big6(x);
+          a = Big6.DP;
+          b = Big6.RM;
+          Big6.DP = Big6.RM = 0;
           x = x.div(y);
-          Big5.DP = a;
-          Big5.RM = b;
+          Big6.DP = a;
+          Big6.RM = b;
           return this.minus(x.times(y));
         };
         P.plus = P.add = function(y) {
-          var e, k, t, x = this, Big5 = x.constructor;
-          y = new Big5(y);
+          var e, k, t, x = this, Big6 = x.constructor;
+          y = new Big6(y);
           if (x.s != y.s) {
             y.s = -y.s;
             return x.minus(y);
@@ -1421,7 +1422,7 @@
           if (!xc[0] || !yc[0]) {
             if (!yc[0]) {
               if (xc[0]) {
-                y = new Big5(x);
+                y = new Big6(x);
               } else {
                 y.s = x.s;
               }
@@ -1485,8 +1486,8 @@
           return round(new this.constructor(this), dp + this.e + 1, rm);
         };
         P.sqrt = function() {
-          var r, c, t, x = this, Big5 = x.constructor, s = x.s, e = x.e, half = new Big5("0.5");
-          if (!x.c[0]) return new Big5(x);
+          var r, c, t, x = this, Big6 = x.constructor, s = x.s, e = x.e, half = new Big6("0.5");
+          if (!x.c[0]) return new Big6(x);
           if (s < 0) {
             throw Error(NAME + "No square root");
           }
@@ -1496,19 +1497,19 @@
             if (!(c.length + e & 1)) c += "0";
             s = Math.sqrt(c);
             e = ((e + 1) / 2 | 0) - (e < 0 || e & 1);
-            r = new Big5((s == 1 / 0 ? "5e" : (s = s.toExponential()).slice(0, s.indexOf("e") + 1)) + e);
+            r = new Big6((s == 1 / 0 ? "5e" : (s = s.toExponential()).slice(0, s.indexOf("e") + 1)) + e);
           } else {
-            r = new Big5(s + "");
+            r = new Big6(s + "");
           }
-          e = r.e + (Big5.DP += 4);
+          e = r.e + (Big6.DP += 4);
           do {
             t = r;
             r = half.times(t.plus(x.div(t)));
           } while (t.c.slice(0, e).join("") !== r.c.slice(0, e).join(""));
-          return round(r, (Big5.DP -= 4) + r.e + 1, Big5.RM);
+          return round(r, (Big6.DP -= 4) + r.e + 1, Big6.RM);
         };
         P.times = P.mul = function(y) {
-          var c, x = this, Big5 = x.constructor, xc = x.c, yc = (y = new Big5(y)).c, a = xc.length, b = yc.length, i = x.e, j = y.e;
+          var c, x = this, Big6 = x.constructor, xc = x.c, yc = (y = new Big6(y)).c, a = xc.length, b = yc.length, i = x.e, j = y.e;
           y.s = x.s == y.s ? 1 : -1;
           if (!xc[0] || !yc[0]) {
             y.c = [y.e = 0];
@@ -1562,8 +1563,8 @@
           return stringify(x, false, !!n);
         };
         P.toJSON = P.toString = function() {
-          var x = this, Big5 = x.constructor;
-          return stringify(x, x.e <= Big5.NE || x.e >= Big5.PE, !!x.c[0]);
+          var x = this, Big6 = x.constructor;
+          return stringify(x, x.e <= Big6.NE || x.e >= Big6.PE, !!x.c[0]);
         };
         P.toNumber = function() {
           var n = Number(stringify(this, true, true));
@@ -1573,43 +1574,289 @@
           return n;
         };
         P.toPrecision = function(sd, rm) {
-          var x = this, Big5 = x.constructor, n = x.c[0];
+          var x = this, Big6 = x.constructor, n = x.c[0];
           if (sd !== UNDEFINED) {
             if (sd !== ~~sd || sd < 1 || sd > MAX_DP) {
               throw Error(INVALID + "precision");
             }
-            x = round(new Big5(x), sd, rm);
+            x = round(new Big6(x), sd, rm);
             for (; x.c.length < sd; ) x.c.push(0);
           }
-          return stringify(x, sd <= x.e || x.e <= Big5.NE || x.e >= Big5.PE, !!n);
+          return stringify(x, sd <= x.e || x.e <= Big6.NE || x.e >= Big6.PE, !!n);
         };
         P.valueOf = function() {
-          var x = this, Big5 = x.constructor;
-          if (Big5.strict === true) {
+          var x = this, Big6 = x.constructor;
+          if (Big6.strict === true) {
             throw Error(NAME + "valueOf disallowed");
           }
-          return stringify(x, x.e <= Big5.NE || x.e >= Big5.PE, true);
+          return stringify(x, x.e <= Big6.NE || x.e >= Big6.PE, true);
         };
-        Big4 = _Big_();
-        Big4["default"] = Big4.Big = Big4;
+        Big5 = _Big_();
+        Big5["default"] = Big5.Big = Big5;
         if (typeof define === "function" && define.amd) {
           define(function() {
-            return Big4;
+            return Big5;
           });
         } else if (typeof module !== "undefined" && module.exports) {
-          module.exports = Big4;
+          module.exports = Big5;
         } else {
-          GLOBAL.Big = Big4;
+          GLOBAL.Big = Big5;
         }
       })(exports);
     }
   });
+
+  // data/rates.json
+  var require_rates = __commonJS({
+    "data/rates.json"(exports, module) {
+      module.exports = {
+        date: "2026-12-23",
+        perUsd: {
+          AAVE: 0.011099297,
+          ADA: 7.95259984,
+          AED: 3.6725,
+          AFN: 66.6015783,
+          ALGO: 9.28306561,
+          ALL: 83.70088585,
+          AMD: 357.25784614,
+          ANG: 1.80169659,
+          AOA: 915.92843201,
+          ARS: 1627.48313489,
+          ATOM: 1.02968334,
+          AUD: 1.54095222,
+          AVAX: 0.17640176,
+          AWG: 1.79,
+          AZN: 1.70002782,
+          BAM: 1.83088658,
+          BAT: 16.142916,
+          BBD: 2,
+          BCH: 0.0055571141,
+          BDT: 125.13774171,
+          BGN: 1.83088658,
+          BHD: 0.376,
+          BIF: 3009.95411239,
+          BMD: 1,
+          BNB: 2229474e-9,
+          BND: 1.30193567,
+          BOB: 11.72029548,
+          BRL: 5.65946233,
+          BSD: 1,
+          BSV: 0.072317981,
+          BTC: 21278454e-12,
+          BTN: 92.86011539,
+          BTT: 253166676050176e-8,
+          BUSD: 0.99918806,
+          BWP: 14.4482136,
+          BYN: 3.01871196,
+          BYR: 19599.94853858,
+          BZD: 2.0140708,
+          CAD: 1.43619179,
+          CDF: 2317.65936112,
+          CELO: 21.1448727,
+          CHF: 0.86581088,
+          CLP: 1017.03948998,
+          CNH: 6.71292367,
+          CNY: 6.70727982,
+          COMP: 0.10312781,
+          COP: 3477.24561035,
+          CRC: 442.70513249,
+          CRO: 31.3488345,
+          CRV: 7.65525501,
+          CUC: 0.99999716,
+          CUP: 24.00924995,
+          CVE: 103.22567032,
+          CZK: 22.89452512,
+          DAI: 1.00033063,
+          DASH: 0.034898475,
+          DCR: 0.1347876,
+          DJF: 178.07894826,
+          DKK: 6.99788862,
+          DOGE: 20.28832981,
+          DOP: 60.94490644,
+          DOT: 1.85228826,
+          DZD: 140.21660506,
+          EGLD: 0.40326778,
+          EGP: 53.80064341,
+          ENJ: 66.99673859,
+          EOS: 18.10965417,
+          ERN: 15,
+          ETB: 162.91951252,
+          ETC: 0.20394699,
+          ETH: 65928285e-11,
+          EUR: 0.93611744,
+          FIL: 2.25046739,
+          FJD: 2.32334406,
+          FKP: 0.7834238,
+          FTT: 7.18507453,
+          GBP: 0.7834238,
+          GEL: 2.57834831,
+          GHS: 12.00458587,
+          GIP: 0.7834238,
+          GMD: 74.42035196,
+          GNF: 8971.9508333,
+          GRT: 74.139463,
+          GTQ: 7.65370519,
+          GYD: 209.50789013,
+          HBAR: 22.13926037,
+          HKD: 7.83703957,
+          HNL: 26.85120479,
+          HRK: 7.05317687,
+          HT: 28.41835478,
+          HTG: 131.54719916,
+          HUF: 344.2599326,
+          IDR: 18433.48080527,
+          ILS: 3.33556347,
+          INR: 92.86011539,
+          IQD: 1516.56722206,
+          IRR: 203232816064992e-8,
+          ISK: 127.3184565,
+          JMD: 158.61865798,
+          JOD: 0.709,
+          JPY: 161.68242524,
+          KES: 130.26858726,
+          KGS: 87.45812008,
+          KHR: 4073.69803611,
+          KMF: 460.53959164,
+          KNC: 12.47078499,
+          KPW: 899.99798696,
+          KRW: 1338.93309128,
+          KSM: 0.49544335,
+          KWD: 0.31087027,
+          KYD: 0.83139759,
+          KZT: 462.68282563,
+          LAK: 22573.11804368,
+          LBP: 89882.91760494,
+          LEO: 0.11147381,
+          LINK: 0.13067549,
+          LKR: 333.55936296,
+          LRC: 190.69469307,
+          LRD: 161.27502603,
+          LSL: 17.8650524,
+          LTC: 0.02423907,
+          LTL: 3.2322263,
+          LUNA: 36.82308948,
+          LVL: 0.65790334,
+          LYD: 6.5509011,
+          MAD: 10.32028528,
+          MDL: 18.58995791,
+          MGA: 4566.98234243,
+          MKD: 57.55708138,
+          MKR: 0.0010032508,
+          MMK: 2099.66122954,
+          MNT: 3623.38398702,
+          MOP: 8.07215076,
+          MRO: 409.80335873,
+          MUR: 47.43058381,
+          MVR: 15.44158019,
+          MWK: 1734.47640343,
+          MXN: 19.97940523,
+          MYR: 4.17679937,
+          MZN: 63.85093642,
+          NAD: 17.8650524,
+          NEO: 0.72662813,
+          NEXO: 1.92741166,
+          NGN: 1396.46262818,
+          NIO: 36.7912048,
+          NOK: 9.95562528,
+          NPR: 148.6458297,
+          NZD: 1.86411187,
+          OKB: 0.012345231,
+          OMR: 0.38485244,
+          PAB: 1,
+          PEN: 3.47935306,
+          PGK: 4.53303227,
+          PHP: 64.25830484,
+          PKR: 276.26340184,
+          PLN: 4.15843378,
+          PYG: 6204.35981394,
+          QAR: 3.64,
+          QNT: 0.0085233491,
+          QTUM: 1.78706584,
+          RON: 5.0070836,
+          RSD: 110.20845376,
+          RUB: 82.67400009,
+          RUNE: 2.19149675,
+          RWF: 1478.69884981,
+          SAR: 3.75,
+          SBD: 8.20943529,
+          SCR: 14.39638776,
+          SDG: 600.20458871,
+          SEK: 10.54132443,
+          SGD: 1.30193567,
+          SHP: 0.7834238,
+          SLL: 23700.05332368,
+          SNX: 8.88212281,
+          SOL: 0.01716827,
+          SOS: 570.87971163,
+          SRD: 37.35597718,
+          SSP: 6050.47151245,
+          STD: 23076.67407574,
+          STN: 23.07667408,
+          STX: 5.51065169,
+          SVC: 8.75,
+          SYP: 13001.96619931,
+          SZL: 17.8650524,
+          THB: 34.1513913,
+          THETA: 9.0465803,
+          TJS: 9.25291217,
+          TMT: 3.50686168,
+          TND: 3.10711794,
+          TOP: 2.41816722,
+          TRX: 3.52752291,
+          TRY: 51.49218448,
+          TTD: 6.79180187,
+          TUSD: 1.00148001,
+          TWD: 33.12519697,
+          TZS: 2789.9546571,
+          UAH: 45.10233432,
+          UGX: 4325.83741323,
+          UNI: 0.23745141,
+          USD: 1,
+          USDC: 1.00030687,
+          USDT: 1.00113172,
+          UYU: 41.44292686,
+          UZS: 12041.87270035,
+          VEF: 9452626737197235e-8,
+          VET: 235.03325053,
+          VND: 26108.07228041,
+          VUV: 123.46955526,
+          WAVES: 11.83640491,
+          WST: 2.85054046,
+          XAF: 614.05278885,
+          XAG: 0.024364137,
+          XAU: 2785644e-10,
+          XCD: 2.70676411,
+          XDR: 0.75272734,
+          XEM: 3699.90954288,
+          XLM: 8.90238682,
+          XMR: 0.0026975049,
+          XOF: 614.05278885,
+          XPD: 0.0011069853,
+          XPF: 111.70852529,
+          XPT: 7620653e-10,
+          XRP: 1.31230061,
+          XTZ: 5.44779021,
+          YER: 236.5677793,
+          ZAR: 17.8650524,
+          ZEC: 1419683e-9,
+          ZIL: 1111.12600427,
+          ZMK: 22548.87266357,
+          ZMW: 22.54887266,
+          ZWL: 66710.98979709
+        }
+      };
+    }
+  });
+
+  // web/runtime-client.ts
+  var runtime_client_exports = {};
 
   // currencies.ts
   var currencies = require_currencies();
   var cryptoCurrencies = require_crypto();
   var currenciesList = new Set(Object.keys(currencies).concat(Object.keys(cryptoCurrencies)));
   var currencySignsToCode = /* @__PURE__ */ new Map();
+  currencySignsToCode.set("R$", "BRL");
   currencySignsToCode.set("$", "USD");
   currencySignsToCode.set("\uFF04", "USD");
   currencySignsToCode.set("\uFE69", "USD");
@@ -1622,6 +1869,9 @@
   currencySignsToCode.set("\u20A9", "KRW");
   var currencySigns = new Set(currencySignsToCode.keys());
   var currencyWordsToCode = [
+    [/^reais$/i, "BRL"],
+    [/^d[óo]lar(es)?$/i, "USD"],
+    [/^yen$/i, "JPY"],
     [/^dollars?$/i, "USD"],
     [/^ro?ubl(es?)?$/i, "RUB"],
     [/^euros?$/i, "EUR"],
@@ -1652,7 +1902,7 @@
   }
 
   // datetime/engine.ts
-  var import_big2 = __toESM(require_big());
+  var import_big3 = __toESM(require_big());
 
   // results.ts
   var Nothing = class {
@@ -1660,14 +1910,19 @@
       this.kind = "nil";
     }
   };
-  var Numbr = class {
-    constructor(value, currency) {
+  var Numbr = class _Numbr {
+    constructor(value, currency, unit2) {
       this.value = value;
       this.currency = currency;
+      this.unit = unit2;
       this.kind = "numbr";
       if (currency?.toUpperCase() != currency) {
         throw new Error(`The currency ${currency} is in lowercase!`);
       }
+    }
+    /** The same currency or unit with another amount. */
+    with(value) {
+      return new _Numbr(value, this.currency, this.unit);
     }
     get hasCurrency() {
       return this.currency != void 0;
@@ -1782,20 +2037,139 @@
   }
 
   // nodes.ts
+  var import_big2 = __toESM(require_big());
+
+  // units.ts
   var import_big = __toESM(require_big());
+  var units = /* @__PURE__ */ new Map();
+  var aliases = /* @__PURE__ */ new Map();
+  function define2(dimension, id, name, factor, words, offset = "0") {
+    let info = { id, name, dimension, factor: (0, import_big.default)(factor), offset: (0, import_big.default)(offset) };
+    units.set(id, info);
+    for (let word2 of [id, ...words.split(" ")]) {
+      if (word2) aliases.set(word2, info);
+    }
+  }
+  define2("length", "mm", "millimeters", "0.001", "millimeter millimeters millimetre millimetres mil\xEDmetro mil\xEDmetros milimetro milimetros");
+  define2("length", "cm", "centimeters", "0.01", "centimeter centimeters centimetre centimetres cent\xEDmetro cent\xEDmetros centimetro centimetros");
+  define2("length", "m", "meters", "1", "meter meters metre metres metro metros");
+  define2("length", "km", "kilometers", "1000", "kilometer kilometers kilometre kilometres quil\xF4metro quil\xF4metros quilometro quilometros");
+  define2("length", "inch", "inches", "0.0254", "inches polegada polegadas");
+  define2("length", "ft", "feet", "0.3048", "foot feet p\xE9s");
+  define2("length", "yd", "yards", "0.9144", "yard yards jarda jardas");
+  define2("length", "mi", "miles", "1609.344", "mile miles milha milhas");
+  define2("area", "cm\xB2", "square centimeters", "0.0001", "cm2");
+  define2("area", "m\xB2", "square meters", "1", "m2 sqm");
+  define2("area", "km\xB2", "square kilometers", "1000000", "km2");
+  define2("area", "ft\xB2", "square feet", "0.09290304", "ft2 sqft");
+  define2("area", "ha", "hectares", "10000", "hectare hectares");
+  define2("area", "acre", "acres", "4046.8564224", "acres");
+  define2("volume", "mL", "milliliters", "0.001", "ml milliliter milliliters millilitre millilitres mililitro mililitros");
+  define2("volume", "L", "liters", "1", "l liter liters litre litres litro litros");
+  define2("volume", "m\xB3", "cubic meters", "1000", "m3");
+  define2("volume", "tsp", "teaspoons", "0.00492892159375", "teaspoon teaspoons");
+  define2("volume", "tbsp", "tablespoons", "0.01478676478125", "tablespoon tablespoons");
+  define2("volume", "cup", "cups", "0.2365882365", "cups x\xEDcara x\xEDcaras xicara xicaras");
+  define2("volume", "pint", "pints", "0.473176473", "pints");
+  define2("volume", "gal", "gallons", "3.785411784", "gallon gallons gal\xE3o gal\xF5es");
+  define2("mass", "mg", "milligrams", "0.000001", "milligram milligrams miligrama miligramas");
+  define2("mass", "g", "grams", "0.001", "gram grams grama gramas");
+  define2("mass", "kg", "kilograms", "1", "kilo kilos kilogram kilograms quilo quilos quilograma quilogramas");
+  define2("mass", "t", "tonnes", "1000", "tonne tonnes tonelada toneladas");
+  define2("mass", "oz", "ounces", "0.028349523125", "ounce ounces on\xE7a on\xE7as");
+  define2("mass", "lb", "pounds", "0.45359237", "lbs pound pounds libra libras");
+  define2("temperature", "\xB0C", "Celsius", "1", "C c celsius");
+  define2("temperature", "\xB0F", "Fahrenheit", (0, import_big.default)(5).div(9), "F f fahrenheit", (0, import_big.default)(-160).div(9));
+  define2("temperature", "K", "kelvin", "1", "kelvin", "-273.15");
+  define2("speed", "km/h", "kilometers per hour", (0, import_big.default)(1).div("3.6"), "kmh kph");
+  define2("speed", "m/s", "meters per second", "1", "mps");
+  define2("speed", "mph", "miles per hour", "0.44704", "mi/h");
+  define2("speed", "knot", "knots", (0, import_big.default)(1852).div(3600), "knots n\xF3 n\xF3s");
+  define2("data", "B", "bytes", "1", "byte bytes");
+  define2("data", "KB", "kilobytes", "1000", "kilobyte kilobytes");
+  define2("data", "MB", "megabytes", "1000000", "megabyte megabytes");
+  define2("data", "GB", "gigabytes", "1000000000", "gigabyte gigabytes");
+  define2("data", "TB", "terabytes", "1000000000000", "terabyte terabytes");
+  define2("data", "KiB", "kibibytes", "1024", "");
+  define2("data", "MiB", "mebibytes", "1048576", "");
+  define2("data", "GiB", "gibibytes", "1073741824", "");
+  var lowercase = /* @__PURE__ */ new Map();
+  for (let [word2, info] of aliases) {
+    if (word2.length > 1 && !lowercase.has(word2.toLowerCase())) lowercase.set(word2.toLowerCase(), info);
+  }
+  function findUnit(word2) {
+    return aliases.get(word2) || lowercase.get(word2.toLowerCase());
+  }
+  var compound = /^(?:(?:km|mi)\/h|m\/s|(?:cm|km|m|ft)\^?[2²]|m\^?[3³])(?![\p{L}\p{N}^])/iu;
+  function compoundUnitLength(text) {
+    let m = compound.exec(text);
+    return m ? m[0].length : 0;
+  }
+  function normalizeUnitWord(word2) {
+    return word2.replace(/\^/, "").replace("\xB2", "2").replace("\xB3", "3");
+  }
+  function convertUnit(value, from, to) {
+    if (from == to) return value;
+    if (from.dimension != to.dimension) {
+      throw new Error(`Cannot convert ${from.name} to ${to.name}.`);
+    }
+    let converted = value.mul(from.factor).add(from.offset).minus(to.offset).div(to.factor);
+    return converted.round(15);
+  }
+  function squareOf(a, b) {
+    if (a.dimension != "length" || b.dimension != "length") return void 0;
+    let unit2 = a == b && units.get(`${a.id}\xB2`) || units.get("m\xB2");
+    return { unit: unit2, scale: a.factor.mul(b.factor).div(unit2.factor) };
+  }
 
   // apply.ts
-  function apply(op, x, y, rates) {
+  function apply(op, x, y, rates2) {
+    if (x.unit || y.unit) {
+      if (x.currency || y.currency) {
+        let unit2 = x.unit || y.unit;
+        throw new Error(`Cannot combine ${x.currency || y.currency} and ${unit2.name}.`);
+      }
+      if (!x.unit || !y.unit) return new Numbr(op(x.value, y.value), void 0, x.unit || y.unit);
+      return x.with(op(x.value, convertUnit(y.value, y.unit, x.unit)));
+    }
     if (x.currency == void 0 || y.currency == void 0) {
       return new Numbr(op(x.value, y.value), y.currency || x.currency);
     }
     if (x.currency == y.currency) {
       return new Numbr(op(x.value, y.value), y.currency);
     }
-    if (rates[x.currency] == void 0 || rates[y.currency] == void 0) {
+    if (rates2[x.currency] == void 0 || rates2[y.currency] == void 0) {
       throw new Error(`No currency rates for ${x.currency}/${y.currency}.`);
     }
-    return new Numbr(op(x.value.mul(rates[x.currency]).div(rates[y.currency]), y.value), y.currency);
+    return new Numbr(op(x.value.mul(rates2[x.currency]).div(rates2[y.currency]), y.value), y.currency);
+  }
+  function multiply(x, y, rates2) {
+    let product = x.value.mul(y.value);
+    if (x.unit && y.unit) {
+      let square = squareOf(x.unit, y.unit);
+      if (!square) throw new Error(`Cannot multiply ${x.unit.name} by ${y.unit.name}.`);
+      return new Numbr(product.mul(square.scale), void 0, square.unit);
+    }
+    if (x.unit || y.unit) {
+      let currency = x.currency || y.currency;
+      return new Numbr(product, currency, currency ? void 0 : x.unit || y.unit);
+    }
+    return apply((a, b) => a.mul(b), x, y, rates2);
+  }
+  function divide(x, y, rates2) {
+    if (x.unit && y.unit) {
+      if (x.unit.dimension != y.unit.dimension) {
+        throw new Error(`Cannot divide ${x.unit.name} by ${y.unit.name}.`);
+      }
+      return new Numbr(x.value.div(convertUnit(y.value, y.unit, x.unit)));
+    }
+    if (x.unit || y.unit) {
+      let currency = x.currency || y.currency;
+      return new Numbr(x.value.div(y.value), currency, currency ? void 0 : x.unit);
+    }
+    let ratio = apply((a, b) => a.div(b), x, y, rates2);
+    if (x.hasCurrency && y.hasCurrency) ratio.currency = void 0;
+    return ratio;
   }
 
   // nodes.ts
@@ -1833,6 +2207,26 @@
       return this.toCurrencyCode() || "???";
     }
   };
+  var Unit = class {
+    constructor(token) {
+      this.token = token;
+      this.kind = "unit";
+    }
+    evaluate(ctx) {
+      return new Nothing();
+    }
+    toUnit() {
+      return findUnit(normalizeUnitWord(this.token.value));
+    }
+    highlight() {
+      let markup = [];
+      markup.push([this.token.start, this.token.end, "unit", this.toUnit()?.name]);
+      return markup;
+    }
+    toString() {
+      return this.toUnit()?.id || "???";
+    }
+  };
   var Nil = class {
     constructor() {
       this.kind = "nil";
@@ -1848,9 +2242,10 @@
     }
   };
   var Value = class {
-    constructor(value, currency) {
+    constructor(value, currency, unit2) {
       this.value = value;
       this.currency = currency;
+      this.unit = unit2;
       this.kind = "value";
     }
     evaluate(ctx) {
@@ -1861,16 +2256,17 @@
       if (s == "\u{1F4AF}") s = "100";
       if (constants[s.toLowerCase()] != void 0) s = constants[s.toLowerCase()];
       s = s.replace(/[\s,'_]/g, "").replace(/k$/, "").replace(/M$/, "");
-      return new Numbr((0, import_big.default)(s).mul(multiplier), this.currency?.toCurrencyCode());
+      return new Numbr((0, import_big2.default)(s).mul(multiplier), this.currency?.toCurrencyCode(), this.unit?.toUnit());
     }
     highlight() {
       let markup = [];
       markup.push([this.value.start, this.value.end, "number"]);
       markup.push(...this.currency?.highlight() || []);
+      markup.push(...this.unit?.highlight() || []);
       return markup;
     }
     toString() {
-      return this.value.value + (this.currency?.toString() || "");
+      return this.value.value + (this.currency?.toString() || "") + (this.unit?.toString() || "");
     }
   };
   var Percentage = class {
@@ -1880,7 +2276,7 @@
     }
     evaluate(ctx) {
       let s = this.value.value.substring(0, this.value.value.length - 1);
-      return new Percent((0, import_big.default)(s));
+      return new Percent((0, import_big2.default)(s));
     }
     highlight() {
       let markup = [];
@@ -1913,30 +2309,30 @@
     }
     evaluate(ctx) {
       let values = this.collect(ctx);
-      let rates = ctx.rates;
+      let rates2 = ctx.rates;
       let name = this.name;
       if (name == "count") {
-        return new Numbr((0, import_big.default)(values.length));
+        return new Numbr((0, import_big2.default)(values.length));
       }
       if (values.length == 0) {
         return new Nothing();
       }
-      let sum = values.reduce((acc, v) => apply((x, y) => x.add(y), acc, v, rates), new Numbr((0, import_big.default)(0)));
+      let sum = values.reduce((acc, v) => apply((x, y) => x.add(y), acc, v, rates2), new Numbr((0, import_big2.default)(0)));
       switch (name) {
         case "sum":
           return sum;
         case "avg":
-          return new Numbr(sum.value.div(values.length), sum.currency);
+          return sum.with(sum.value.div(values.length));
         case "min":
-          return values.reduce((acc, v) => apply((x, y) => x.lt(y) ? x : y, acc, v, rates));
+          return values.reduce((acc, v) => apply((x, y) => x.lt(y) ? x : y, acc, v, rates2));
         case "max":
-          return values.reduce((acc, v) => apply((x, y) => x.gt(y) ? x : y, acc, v, rates));
+          return values.reduce((acc, v) => apply((x, y) => x.gt(y) ? x : y, acc, v, rates2));
         case "median": {
-          let last = values[values.length - 1];
-          let converted = values.map((v) => apply((x, _y) => x, v, last, rates).value).sort((a, b) => a.cmp(b));
+          let last = values.find((v) => v.unit) || values[values.length - 1];
+          let converted = values.map((v) => last.unit ? apply((_x, y) => y, last, v, rates2).value : apply((x, _y) => x, v, last, rates2).value).sort((a, b) => a.cmp(b));
           let mid = Math.floor(converted.length / 2);
           let median = converted.length % 2 == 1 ? converted[mid] : converted[mid - 1].add(converted[mid]).div(2);
-          return new Numbr(median, last.currency);
+          return last.with(median);
         }
       }
       return new Nothing();
@@ -1967,18 +2363,18 @@
           case "abs":
             return v.abs();
           case "round":
-            return v.round(0, import_big.default.roundHalfUp);
+            return v.round(0, import_big2.default.roundHalfUp);
           case "floor":
-            return v.round(0, import_big.default.roundDown);
+            return v.round(0, import_big2.default.roundDown);
           case "ceil":
-            return v.round(0, import_big.default.roundUp);
+            return v.round(0, import_big2.default.roundUp);
           case "trunc":
             return v.round(0, 0);
         }
         throw new Error(`Unknown function ${fn}.`);
       };
       if (a instanceof Numbr) {
-        return new Numbr(compute(a.value), a.currency);
+        return a.with(compute(a.value));
       }
       if (a instanceof Percent) {
         return new Percent(compute(a.value));
@@ -2005,7 +2401,7 @@
       let v = this.node.evaluate(ctx);
       if (this.op.value == "-" || this.op.value == "\u2212") {
         if (v instanceof Numbr) {
-          return new Numbr(v.value.mul(-1), v.currency);
+          return v.with(v.value.mul(-1));
         }
         if (v instanceof Percent) {
           return new Percent(v.value.mul(-1));
@@ -2031,7 +2427,7 @@
       this.kind = "binary";
     }
     evaluate(ctx) {
-      let rates = ctx.rates;
+      let rates2 = ctx.rates;
       let a = this.left.evaluate(ctx);
       let b = this.right.evaluate(ctx);
       if (b instanceof Nothing) {
@@ -2040,10 +2436,10 @@
       switch (this.op.value) {
         case "+":
           if (a instanceof Numbr && b instanceof Numbr) {
-            return apply((x, y) => x.add(y), a, b, rates);
+            return apply((x, y) => x.add(y), a, b, rates2);
           }
           if (a instanceof Numbr && b instanceof Percent) {
-            return new Numbr(a.value.mul((0, import_big.default)(1).add(b.value.div(100))), a.currency);
+            return a.with(a.value.mul((0, import_big2.default)(1).add(b.value.div(100))));
           }
           if (a instanceof Percent && b instanceof Percent) {
             return new Percent(a.value.add(b.value));
@@ -2055,10 +2451,10 @@
         case "-":
         case "\u2212":
           if (a instanceof Numbr && b instanceof Numbr) {
-            return apply((x, y) => x.minus(y), a, b, rates);
+            return apply((x, y) => x.minus(y), a, b, rates2);
           }
           if (a instanceof Numbr && b instanceof Percent) {
-            return new Numbr(a.value.mul((0, import_big.default)(1).minus(b.value.div(100))), a.currency);
+            return a.with(a.value.mul((0, import_big2.default)(1).minus(b.value.div(100))));
           }
           if (a instanceof Percent && b instanceof Numbr) {
             return new Nothing();
@@ -2072,10 +2468,10 @@
         case "\u0445":
         case "\xD7":
           if (a instanceof Numbr && b instanceof Numbr) {
-            return apply((x, y) => x.mul(y), a, b, rates);
+            return multiply(a, b, rates2);
           }
           if (a instanceof Numbr && b instanceof Percent) {
-            return new Numbr(a.value.mul(b.value).div(100), a.currency);
+            return a.with(a.value.mul(b.value).div(100));
           }
           if (a instanceof Percent && b instanceof Numbr) {
             return new Percent(a.value.mul(b.value));
@@ -2086,11 +2482,7 @@
           break;
         case "/":
           if (a instanceof Numbr && b instanceof Numbr) {
-            let c = apply((x, y) => x.div(y), a, b, rates);
-            if (a.hasCurrency && b.hasCurrency) {
-              c.currency = void 0;
-            }
-            return c;
+            return divide(a, b, rates2);
           }
           if (a instanceof Numbr && b instanceof Percent) {
             return new Nothing();
@@ -2104,7 +2496,7 @@
           break;
         case "%":
           if (a instanceof Numbr && b instanceof Numbr) {
-            return apply((x, y) => x.mod(y), a, b, rates);
+            return apply((x, y) => x.mod(y), a, b, rates2);
           }
           if (a instanceof Numbr && b instanceof Percent) {
             return new Nothing();
@@ -2118,7 +2510,8 @@
           break;
         case "^":
           if (a instanceof Numbr && b instanceof Numbr) {
-            return apply((x, y) => x.pow(+y), a, b, rates);
+            if (b.unit) throw new Error(`Cannot raise to ${b.unit.name}.`);
+            return apply((x, y) => x.pow(+y), a, b, rates2);
           }
           if (a instanceof Numbr && b instanceof Percent) {
             return new Nothing();
@@ -2152,20 +2545,27 @@
       this.kind = "conversion";
     }
     evaluate(ctx) {
-      let rates = ctx.rates;
+      let rates2 = ctx.rates;
       let a = this.node.evaluate(ctx);
+      if (this.currency instanceof Unit) {
+        let unit2 = this.currency.toUnit();
+        if (!(a instanceof Numbr) || unit2 == void 0) return a;
+        if (a.currency) throw new Error(`Cannot convert ${a.currency} to ${unit2.name}.`);
+        return new Numbr(a.unit ? convertUnit(a.value, a.unit, unit2) : a.value, void 0, unit2);
+      }
       let currencyCode = this.currency.toCurrencyCode();
       if (a instanceof Numbr) {
+        if (a.unit) throw new Error(`Cannot convert ${a.unit.name} to ${currencyCode}.`);
         if (a.currency == void 0) {
           return new Numbr(a.value, currencyCode);
         }
         if (currencyCode == void 0) {
           return a;
         }
-        if (rates[a.currency] == void 0 || rates[currencyCode] == void 0) {
-          return a;
+        if (rates2[a.currency] == void 0 || rates2[currencyCode] == void 0) {
+          throw new Error(`No currency rates for ${a.currency}/${currencyCode}.`);
         }
-        return new Numbr(a.value.mul(rates[a.currency]).div(rates[currencyCode]), currencyCode);
+        return new Numbr(a.value.mul(rates2[a.currency]).div(rates2[currencyCode]), currencyCode);
       }
       if (a instanceof Percent) {
         return new Percent(a.value);
@@ -2194,10 +2594,10 @@
       let a = this.left.evaluate(ctx);
       let b = this.right.evaluate(ctx);
       if (a instanceof Numbr && b instanceof Numbr) {
-        return new Numbr(b.value.mul(a.value).div(100), b.currency);
+        return b.with(b.value.mul(a.value).div(100));
       }
       if (a instanceof Percent && b instanceof Numbr) {
-        return new Numbr(b.value.mul(a.value).div(100), b.currency);
+        return b.with(b.value.mul(a.value).div(100));
       }
       if (a instanceof Percent && b instanceof Percent) {
         return new Percent(b.value.mul(a.value).div(100));
@@ -2285,7 +2685,7 @@
     let map = /* @__PURE__ */ new Map();
     if (vars.length == 0) return map;
     vars.sort((a, b) => b.length - a.length);
-    let regex = new RegExp(vars.join("|"), "ig");
+    let regex = new RegExp(`(?:${vars.join("|")})(?![\\p{L}\\p{N}_])`, "igu");
     let matches = code.matchAll(regex);
     for (let m of matches) {
       if (m.index != void 0) map.set(m.index, m.index + m[0].length);
@@ -2329,6 +2729,18 @@
     }
     addDays(days) {
       return _DateValue.fromEpochDays(this.epochDays + days);
+    }
+    /** Moves over business days: weekends are not counted. */
+    addWorkdays(count) {
+      if (!Number.isInteger(count)) throw new Error("Business days must be a whole number.");
+      if (Math.abs(count) > 1e6) throw new Error("Too many business days.");
+      let step = count < 0 ? -1 : 1;
+      let date = this;
+      for (let left = Math.abs(count); left > 0; ) {
+        date = date.addDays(step);
+        if (date.weekday != 0 && date.weekday != 6) left--;
+      }
+      return date;
     }
     withTime(seconds) {
       return new DateTimeValue(this.year, this.month, this.day, seconds);
@@ -2391,32 +2803,41 @@
   var AVERAGE_DAYS_PER_MONTH = 30.436875;
   var AVERAGE_DAYS_PER_YEAR = 365.2425;
   var Duration = class _Duration {
-    constructor(months, seconds, unit2) {
+    constructor(months, seconds, unit2, workdays = 0, between) {
       this.months = months;
       this.seconds = seconds;
       this.unit = unit2;
+      this.workdays = workdays;
+      this.between = between;
       this.kind = "duration";
     }
     static of(amount, unit2) {
+      if (unit2 == "workday") return new _Duration(0, 0, void 0, amount);
       if (unit2 == "month") return new _Duration(amount, 0);
       if (unit2 == "year") return new _Duration(amount * 12, 0);
       return new _Duration(0, amount * unitSeconds[unit2]);
     }
     get isZero() {
-      return this.months == 0 && this.seconds == 0;
+      return this.months == 0 && this.seconds == 0 && this.workdays == 0;
     }
     /** True when the span is a whole number of days (no hours/minutes/seconds). */
     get isWholeDays() {
       return this.seconds % SECONDS_PER_DAY == 0;
     }
     add(other) {
-      return new _Duration(this.months + other.months, this.seconds + other.seconds, this.unit || other.unit);
+      return new _Duration(this.months + other.months, this.seconds + other.seconds, this.unit || other.unit, this.workdays + other.workdays);
     }
     negate() {
-      return new _Duration(-this.months, -this.seconds, this.unit);
+      return new _Duration(
+        -this.months,
+        -this.seconds,
+        this.unit,
+        -this.workdays,
+        this.between && { from: this.between.to, to: this.between.from }
+      );
     }
     scale(factor) {
-      return new _Duration(this.months * factor, this.seconds * factor, this.unit);
+      return new _Duration(this.months * factor, this.seconds * factor, this.unit, this.workdays * factor);
     }
     /** Approximate total in seconds, using average month length. */
     get approximateSeconds() {
@@ -2424,6 +2845,16 @@
     }
     /** Amount expressed in `unit` (approximate for months/years when seconds are involved and vice versa). */
     amountIn(unit2) {
+      if (unit2 == "workday") {
+        if (this.between) return countWorkdays(this.between.from, this.between.to);
+        if (this.months != 0 || this.seconds != 0) {
+          throw new Error("Business days can only be counted between two dates.");
+        }
+        return this.workdays;
+      }
+      if (this.workdays != 0) {
+        throw new Error(`Business days cannot be converted to ${unit2}s.`);
+      }
       if (unit2 == "month") {
         return this.months + this.seconds / (AVERAGE_DAYS_PER_MONTH * SECONDS_PER_DAY);
       }
@@ -2433,9 +2864,20 @@
       return this.approximateSeconds / unitSeconds[unit2];
     }
     withUnit(unit2) {
-      return new _Duration(this.months, this.seconds, unit2);
+      return new _Duration(this.months, this.seconds, unit2, this.workdays, this.between);
     }
   };
+  function countWorkdays(from, to) {
+    if (to < from) return -countWorkdays(to, from);
+    let days = to - from;
+    let weeks = Math.floor(days / 7);
+    let count = weeks * 5;
+    for (let day = from + weeks * 7 + 1; day <= to; day++) {
+      let weekday = DateValue.fromEpochDays(day).weekday;
+      if (weekday != 0 && weekday != 6) count++;
+    }
+    return count;
+  }
   function daysInMonth(year, month2) {
     return new Date(Date.UTC(year, month2, 0)).getUTCDate();
   }
@@ -2445,13 +2887,14 @@
 
   // datetime/lex.ts
   var unitAliases = {};
-  function unit(unit2, ...aliases) {
-    for (let a of aliases) unitAliases[a] = unit2;
+  function unit(unit2, ...aliases2) {
+    for (let a of aliases2) unitAliases[a] = unit2;
   }
   unit("second", "s", "sec", "secs", "second", "seconds", "seg", "segs", "segundo", "segundos");
   unit("minute", "m", "min", "mins", "minute", "minutes", "minuto", "minutos");
   unit("hour", "h", "hr", "hrs", "hour", "hours", "hora", "horas");
   unit("day", "d", "day", "days", "dia", "dias");
+  unit("workday", "workday", "workdays", "weekdays");
   unit("week", "w", "wk", "wks", "week", "weeks", "semana", "semanas");
   unit("month", "mo", "mos", "month", "months", "mes", "m\xEAs", "meses");
   unit("year", "y", "yr", "yrs", "year", "years", "ano", "anos");
@@ -2670,6 +3113,11 @@
         pos++;
         continue;
       }
+      if (m = /^(?:(?:business|working|work|week)[ -]days?|dias?[ ]+[úu]te?is|dia[ ]+[úu]til)(?![\p{L}\d])/iu.exec(rest)) {
+        push({ kind: "word", value: "workday", start: pos, end: pos + m[0].length }, "unit");
+        pos += m[0].length;
+        continue;
+      }
       if (m = /^[\p{L}_][\p{L}\p{N}_]*(?:-[\p{L}]+)*\.?/u.exec(rest)) {
         let raw = m[0];
         let word2 = raw.replace(/\.$/, "");
@@ -2834,10 +3282,10 @@
         this.skipNoise();
         if (this.is("operator", "*")) {
           this.next();
-          left = multiply(left, this.unary());
+          left = multiply2(left, this.unary());
         } else if (this.is("operator", "/")) {
           this.next();
-          left = divide(left, this.unary());
+          left = divide2(left, this.unary());
         } else {
           return left;
         }
@@ -2912,7 +3360,7 @@
       let amount = this.amount();
       this.skipNoise();
       if (!this.isUnit()) {
-        return new Numbr((0, import_big2.default)(amount));
+        return new Numbr((0, import_big3.default)(amount));
       }
       let duration = Duration.of(amount, unitOf(this.current.value));
       this.next();
@@ -3049,17 +3497,19 @@
     return v instanceof Numbr ? +v.value : void 0;
   }
   function addDurationToDate(date, d) {
-    let shifted = date.addMonths(d.months);
+    let shifted = date.addMonths(d.months).addWorkdays(d.workdays);
     if (d.seconds % SECONDS_PER_DAY == 0) {
       return shifted.addDays(d.seconds / SECONDS_PER_DAY);
     }
     return shifted.withTime(0).addSeconds(d.seconds);
   }
   function addDurationToDateTime(dt, d) {
-    return dt.addMonths(d.months).addSeconds(d.seconds);
+    let date = dt.date.addMonths(d.months).addWorkdays(d.workdays);
+    return date.withTime(dt.seconds).addSeconds(d.seconds);
   }
   function addDurationToTime(t, d) {
     if (d.months != 0) throw new Error("Cannot add months or years to a time of day.");
+    if (d.workdays != 0) throw new Error("Cannot add business days to a time of day.");
     return TimeValue.normalized(t.seconds + t.dayOffset * SECONDS_PER_DAY + d.seconds);
   }
   function add(a, b) {
@@ -3088,12 +3538,19 @@
     if (a instanceof Duration && b instanceof Duration) return a.add(b.negate());
     if (b instanceof Duration) return add(a, b.negate());
     if (a instanceof DateValue && b instanceof DateValue) {
-      return new Duration(0, (a.epochDays - b.epochDays) * SECONDS_PER_DAY);
+      return new Duration(
+        0,
+        (a.epochDays - b.epochDays) * SECONDS_PER_DAY,
+        void 0,
+        0,
+        { from: b.epochDays, to: a.epochDays }
+      );
     }
     if ((a instanceof DateValue || a instanceof DateTimeValue) && (b instanceof DateValue || b instanceof DateTimeValue)) {
       let as = a instanceof DateValue ? a.withTime(0).epochSeconds : a.epochSeconds;
       let bs = b instanceof DateValue ? b.withTime(0).epochSeconds : b.epochSeconds;
-      return new Duration(0, as - bs);
+      let days = (seconds) => Math.floor(seconds / SECONDS_PER_DAY);
+      return new Duration(0, as - bs, void 0, 0, { from: days(bs), to: days(as) });
     }
     if (a instanceof TimeValue && b instanceof TimeValue) {
       return new Duration(0, a.seconds + a.dayOffset * SECONDS_PER_DAY - (b.seconds + b.dayOffset * SECONDS_PER_DAY));
@@ -3103,20 +3560,21 @@
     if (b instanceof Numbr && !(a instanceof Numbr)) return subtract(a, Duration.of(+b.value, "day"));
     throw new Error(`Cannot subtract ${describe(b)} from ${describe(a)}.`);
   }
-  function multiply(a, b) {
+  function multiply2(a, b) {
     let na = toNumber(a), nb = toNumber(b);
     if (a instanceof Duration && nb != void 0) return a.scale(nb);
     if (b instanceof Duration && na != void 0) return b.scale(na);
     if (na != void 0 && nb != void 0) return new Numbr(a.value.mul(b.value));
     throw new Error(`Cannot multiply ${describe(a)} by ${describe(b)}.`);
   }
-  function divide(a, b) {
+  function divide2(a, b) {
     let na = toNumber(a), nb = toNumber(b);
     if (nb === 0) throw new Error("Division by zero.");
     if (a instanceof Duration && nb != void 0) return a.scale(1 / nb);
     if (a instanceof Duration && b instanceof Duration) {
+      if (a.workdays != 0 || b.workdays != 0) throw new Error("Cannot divide by business days.");
       if (b.approximateSeconds == 0) throw new Error("Division by zero.");
-      return new Numbr((0, import_big2.default)(a.approximateSeconds / b.approximateSeconds));
+      return new Numbr((0, import_big3.default)(a.approximateSeconds / b.approximateSeconds));
     }
     if (na != void 0 && nb != void 0) return new Numbr(a.value.div(b.value));
     throw new Error(`Cannot divide ${describe(a)} by ${describe(b)}.`);
@@ -3128,14 +3586,18 @@
     throw new Error(`Cannot negate ${describe(a)}.`);
   }
   function convert(a, unit2) {
-    if (a instanceof Duration) return a.withUnit(unit2);
+    if (a instanceof Duration) {
+      let converted = a.withUnit(unit2);
+      converted.amountIn(unit2);
+      return converted;
+    }
     if (a instanceof TimeValue) return new Duration(0, a.seconds + a.dayOffset * SECONDS_PER_DAY).withUnit(unit2);
     if (a instanceof Numbr) return Duration.of(+a.value, unit2);
     throw new Error(`Cannot convert ${describe(a)} to ${unit2}s.`);
   }
 
   // format.ts
-  var import_big3 = __toESM(require_big());
+  var import_big4 = __toESM(require_big());
   var formatPresets = {
     "dot-thousand": { decimal: ".", thousand: ",", dateOrder: "mdy" },
     "comma-decimal": { decimal: ",", thousand: ".", dateOrder: "dmy" }
@@ -3144,8 +3606,8 @@
   function formatNumber(value, format, options = {}) {
     const minDecimals = options.minDecimals ?? 0;
     const maxDecimals = Math.max(minDecimals, options.maxDecimals ?? 6);
-    const big = value instanceof import_big3.default ? value : (0, import_big3.default)(value);
-    const fixed = big.round(maxDecimals, import_big3.default.roundHalfUp).toFixed(maxDecimals);
+    const big = value instanceof import_big4.default ? value : (0, import_big4.default)(value);
+    const fixed = big.round(maxDecimals, import_big4.default.roundHalfUp).toFixed(maxDecimals);
     const negative = fixed.startsWith("-") && !/^-0\.?0*$/.test(fixed);
     const unsigned = fixed.replace(/^-/, "");
     let [integer, fraction = ""] = unsigned.split(".");
@@ -3185,7 +3647,8 @@
     return `${formatDate(dt.date, format, false)} ${formatTime(dt.time)} (${weekdayNames[dt.date.weekday].slice(0, 3)})`;
   }
   function plural(n, unit2) {
-    return Math.abs(n) == 1 ? unit2 : `${unit2}s`;
+    let name = unit2 == "workday" ? "business day" : unit2;
+    return Math.abs(n) == 1 ? name : `${name}s`;
   }
   function formatDuration(d, format) {
     if (d.unit != void 0) {
@@ -3193,6 +3656,11 @@
       return `${formatNumber(amount, format, { maxDecimals: 2 })} ${plural(amount, d.unit)}`;
     }
     if (d.isZero) return "0 seconds";
+    if (d.workdays != 0) {
+      let text2 = `${formatNumber(d.workdays, format, { maxDecimals: 2 })} ${plural(d.workdays, "workday")}`;
+      let rest = new Duration(d.months, d.seconds);
+      return rest.isZero ? text2 : `${formatDuration(rest, format)} ${text2}`;
+    }
     let negative = d.months < 0 || d.months == 0 && d.seconds < 0;
     let months = Math.abs(d.months);
     let seconds = Math.abs(d.seconds);
@@ -3347,6 +3815,11 @@
       l.emit("variable");
       return root;
     }
+    if ((ch == "R" || ch == "r") && l.peek() == "$") {
+      l.next();
+      l.emit("word");
+      return root;
+    }
     if ("0" <= ch && ch <= "9") {
       l.backup();
       return number;
@@ -3416,6 +3889,12 @@
     return root;
   }
   function word(l) {
+    let compound2 = compoundUnitLength(l.code.slice(l.start, l.start + 6).join(""));
+    if (compound2 > 0) {
+      l.end = l.start + compound2;
+      l.emit("word");
+      return root;
+    }
     while (isAlphabetic(l.next())) {
     }
     l.backup();
@@ -3439,6 +3918,8 @@
     if (l.accept(/\./)) {
       l.acceptRun(digits);
     }
+    let suffix = l.code.slice(l.end).join("").match(/^\p{L}+/u);
+    if (suffix && suffix[0].length > 1 && findUnit(suffix[0])) return;
     l.accept(/[kM]/);
   }
   function isAlphabetic(r) {
@@ -3511,10 +3992,10 @@
       if (p.eof()) return node;
       if (operators.into.has(op.value)) {
         if (p.is("word")) {
-          let currency = toCurrency(p.current);
+          let target = toUnit(p.current) || toCurrency(p.current);
           p.next();
-          if (currency != void 0) {
-            node = new Conversion(op, node, currency);
+          if (target != void 0) {
+            node = new Conversion(op, node, target);
           }
           p.skip();
         }
@@ -3587,11 +4068,17 @@
     if (token == void 0) {
       return void 0;
     }
+    if (toUnit(token)) return void 0;
     let code = findCurrencyCode(token.value);
     if (code) {
       return new Currency(token);
     }
     return void 0;
+  }
+  function toUnit(token) {
+    if (token.kind != "word" || findUnit(normalizeUnitWord(token.value)) == void 0) return void 0;
+    if (token.value.length > 2 && token.value == token.value.toUpperCase() && findCurrencyCode(token.value)) return void 0;
+    return new Unit(token);
   }
   function number2(p) {
     if (p.current.kind == "number") {
@@ -3600,6 +4087,7 @@
       p.next();
       currency = toCurrency(p.current);
       if (currency) node.currency = currency;
+      else if (!node.currency) node.unit = toUnit(p.current);
       p.skip();
       return node;
     }
@@ -3607,8 +4095,8 @@
       let currency = toCurrency(p.words.length > 0 ? p.words[p.words.length - 1] : void 0);
       let node = new Variable(p.current);
       p.next();
-      currency = toCurrency(p.current) || currency;
-      if (currency) node = new Conversion(void 0, node, currency);
+      let target = toCurrency(p.current) || currency || toUnit(p.current);
+      if (target) node = new Conversion(void 0, node, target);
       p.skip();
       return node;
     }
@@ -3622,8 +4110,8 @@
       let currency = toCurrency(p.words.length > 0 ? p.words[p.words.length - 1] : void 0);
       let node = new Reference(p.current);
       p.next();
-      currency = toCurrency(p.current) || currency;
-      if (currency) node = new Conversion(void 0, node, currency);
+      let target = toCurrency(p.current) || currency || toUnit(p.current);
+      if (target) node = new Conversion(void 0, node, target);
       p.skip();
       return node;
     }
@@ -3656,19 +4144,23 @@
 
   // runtime.ts
   var defaultMode = "numbers";
-  var defaultRates = {
-    USD: 1,
-    EUR: 0.92,
-    GBP: 1.23,
-    RUB: 0.013,
-    THB: 0.027,
-    BTC: 6e4,
-    ETH: 3e3
-  };
+  function ratesFromUsdQuotes(perUsd) {
+    const rates2 = {};
+    for (const [code, value] of Object.entries(perUsd)) {
+      if (typeof value === "number" && isFinite(value) && value > 0) {
+        rates2[code.toUpperCase()] = 1 / value;
+      }
+    }
+    rates2["USD"] = 1;
+    return rates2;
+  }
+  var snapshot = require_rates();
+  var defaultRates = ratesFromUsdQuotes(snapshot.perUsd);
+  var defaultRatesDate = snapshot.date;
   function evaluateText(text, options = {}) {
     const mode = options.mode || defaultMode;
     const format = options.format || formatPresets[options.formatKey || defaultFormatKey];
-    const rates = options.rates || defaultRates;
+    const rates2 = options.rates || defaultRates;
     const now = options.now || /* @__PURE__ */ new Date();
     const answers = [];
     const lines = text.split(/\r?\n/);
@@ -3713,7 +4205,7 @@
         } else {
           const { normalized, map } = normalizeLine(expression2, format);
           const [node, parseWarnings] = parse(lex2(normalized, knownVars));
-          const result = node.evaluate(createContext({ rates, answers, line: lineIndex, vars, aggregateLines }));
+          const result = node.evaluate(createContext({ rates: rates2, answers, line: lineIndex, vars, aggregateLines }));
           if (node instanceof Assignment) {
             knownVars.push(tokenToVariableName(node.variable));
           }
@@ -3772,6 +4264,13 @@
     return { start: index, end: expression2.length, tag: "comment" };
   }
   function formatResult(result, format) {
+    if (result instanceof Numbr && result.unit) {
+      return {
+        text: `${formatNumber(result.value, format, { maxDecimals: 6 })} ${result.unit.id}`,
+        raw: result.value.toString(),
+        kind: "numbr"
+      };
+    }
     if (result instanceof Numbr) {
       const info = result.currency ? findCurrencyInfo(result.currency) : void 0;
       const decimals = info?.dp ?? 2;
@@ -3899,19 +4398,35 @@
   }
 
   // web/runtime-client.ts
+  var rates = defaultRates;
   var api = {
     evaluate(text, options = {}) {
       return evaluateText(text, {
         formatKey: options.formatKey,
         mode: options.mode,
         now: options.now,
-        rates: defaultRates
+        rates
       });
     },
+    /** Replaces the bundled exchange rates with quotes in units per US dollar. */
+    setRates(perUsd) {
+      rates = { ...defaultRates, ...ratesFromUsdQuotes(perUsd) };
+    },
+    isCurrency(code) {
+      return code in currencies || code in cryptoCurrencies;
+    },
+    /** `[code, name]` of every currency that can be converted. */
+    currencies() {
+      return Object.entries({ ...currencies, ...cryptoCurrencies }).filter(([code]) => rates[code] != void 0).map(([code, info]) => [code, info.name]);
+    },
+    /** `[symbol, name]` of every unit of measure. */
+    units: [...units.values()].map((unit2) => [unit2.id, unit2.name]),
+    defaultRatesDate,
     formatPresets,
     defaultFormatKey,
     defaultMode
   };
   globalThis.NumbrRuntime = api;
+  return __toCommonJS(runtime_client_exports);
 })();
 //# sourceMappingURL=numbr.js.map

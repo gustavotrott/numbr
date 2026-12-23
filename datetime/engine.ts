@@ -393,7 +393,7 @@ function toNumber(v: Result): number | undefined {
 }
 
 function addDurationToDate(date: DateValue, d: Duration): DateValue | DateTimeValue {
-  let shifted = date.addMonths(d.months)
+  let shifted = date.addMonths(d.months).addWorkdays(d.workdays)
   if (d.seconds % SECONDS_PER_DAY == 0) {
     return shifted.addDays(d.seconds / SECONDS_PER_DAY)
   }
@@ -401,11 +401,13 @@ function addDurationToDate(date: DateValue, d: Duration): DateValue | DateTimeVa
 }
 
 function addDurationToDateTime(dt: DateTimeValue, d: Duration): DateTimeValue {
-  return dt.addMonths(d.months).addSeconds(d.seconds)
+  let date = dt.date.addMonths(d.months).addWorkdays(d.workdays)
+  return date.withTime(dt.seconds).addSeconds(d.seconds)
 }
 
 function addDurationToTime(t: TimeValue, d: Duration): TimeValue {
   if (d.months != 0) throw new Error('Cannot add months or years to a time of day.')
+  if (d.workdays != 0) throw new Error('Cannot add business days to a time of day.')
   return TimeValue.normalized(t.seconds + t.dayOffset * SECONDS_PER_DAY + d.seconds)
 }
 
@@ -445,12 +447,14 @@ export function subtract(a: Result, b: Result): Result {
   if (b instanceof Duration) return add(a, b.negate())
 
   if (a instanceof DateValue && b instanceof DateValue) {
-    return new Duration(0, (a.epochDays - b.epochDays) * SECONDS_PER_DAY)
+    return new Duration(0, (a.epochDays - b.epochDays) * SECONDS_PER_DAY, undefined, 0,
+      {from: b.epochDays, to: a.epochDays})
   }
   if ((a instanceof DateValue || a instanceof DateTimeValue) && (b instanceof DateValue || b instanceof DateTimeValue)) {
     let as = a instanceof DateValue ? a.withTime(0).epochSeconds : a.epochSeconds
     let bs = b instanceof DateValue ? b.withTime(0).epochSeconds : b.epochSeconds
-    return new Duration(0, as - bs)
+    let days = (seconds: number) => Math.floor(seconds / SECONDS_PER_DAY)
+    return new Duration(0, as - bs, undefined, 0, {from: days(bs), to: days(as)})
   }
   if (a instanceof TimeValue && b instanceof TimeValue) {
     return new Duration(0, (a.seconds + a.dayOffset * SECONDS_PER_DAY) - (b.seconds + b.dayOffset * SECONDS_PER_DAY))
@@ -476,6 +480,7 @@ export function divide(a: Result, b: Result): Result {
   if (nb === 0) throw new Error('Division by zero.')
   if (a instanceof Duration && nb != undefined) return a.scale(1 / nb)
   if (a instanceof Duration && b instanceof Duration) {
+    if (a.workdays != 0 || b.workdays != 0) throw new Error('Cannot divide by business days.')
     if (b.approximateSeconds == 0) throw new Error('Division by zero.')
     return new Numbr(Big(a.approximateSeconds / b.approximateSeconds))
   }
@@ -491,7 +496,11 @@ export function negate(a: Result): Result {
 }
 
 export function convert(a: Result, unit: DurationUnit): Result {
-  if (a instanceof Duration) return a.withUnit(unit)
+  if (a instanceof Duration) {
+    let converted = a.withUnit(unit)
+    converted.amountIn(unit) // Throws when the conversion makes no sense.
+    return converted
+  }
   if (a instanceof TimeValue) return new Duration(0, a.seconds + a.dayOffset * SECONDS_PER_DAY).withUnit(unit)
   if (a instanceof Numbr) return Duration.of(+a.value, unit)
   throw new Error(`Cannot convert ${describe(a)} to ${unit}s.`)

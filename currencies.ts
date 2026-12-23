@@ -20,6 +20,7 @@ export function updateCurrenciesList(keys: string[]) {
 }
 
 export const currencySignsToCode = new Map<string, CurrencyCode>()
+currencySignsToCode.set('R$', 'BRL' as CurrencyCode)
 currencySignsToCode.set('$', 'USD' as CurrencyCode)
 currencySignsToCode.set('＄', 'USD' as CurrencyCode)
 currencySignsToCode.set('﹩', 'USD' as CurrencyCode)
@@ -33,6 +34,9 @@ currencySignsToCode.set('₩', 'KRW' as CurrencyCode)
 export const currencySigns = new Set(currencySignsToCode.keys())
 
 const currencyWordsToCode: [RegExp, CurrencyCode][] = [
+  [/^reais$/i, 'BRL' as CurrencyCode],
+  [/^d[óo]lar(es)?$/i, 'USD' as CurrencyCode],
+  [/^yen$/i, 'JPY' as CurrencyCode],
   [/^dollars?$/i, 'USD' as CurrencyCode],
   [/^ro?ubl(es?)?$/i, 'RUB' as CurrencyCode],
   [/^euros?$/i, 'EUR' as CurrencyCode],

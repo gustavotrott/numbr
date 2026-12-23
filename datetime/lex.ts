@@ -27,6 +27,7 @@ unit('second', 's', 'sec', 'secs', 'second', 'seconds', 'seg', 'segs', 'segundo'
 unit('minute', 'm', 'min', 'mins', 'minute', 'minutes', 'minuto', 'minutos')
 unit('hour', 'h', 'hr', 'hrs', 'hour', 'hours', 'hora', 'horas')
 unit('day', 'd', 'day', 'days', 'dia', 'dias')
+unit('workday', 'workday', 'workdays', 'weekdays')
 unit('week', 'w', 'wk', 'wks', 'week', 'weeks', 'semana', 'semanas')
 unit('month', 'mo', 'mos', 'month', 'months', 'mes', 'mês', 'meses')
 unit('year', 'y', 'yr', 'yrs', 'year', 'years', 'ano', 'anos')
@@ -216,6 +217,13 @@ export function lex(code: string, format: FormatConfig, vars: Varname[] = []): L
     if ('+-−*×/='.includes(ch)) {
       push({kind: 'operator', value: ch == '−' ? '-' : ch == '×' ? '*' : ch, start: pos, end: pos + 1}, 'operator')
       pos++
+      continue
+    }
+
+    // Business days, the only unit written as two words.
+    if ((m = /^(?:(?:business|working|work|week)[ -]days?|dias?[ ]+[úu]te?is|dia[ ]+[úu]til)(?![\p{L}\d])/iu.exec(rest))) {
+      push({kind: 'word', value: 'workday', start: pos, end: pos + m[0].length}, 'unit')
+      pos += m[0].length
       continue
     }
 

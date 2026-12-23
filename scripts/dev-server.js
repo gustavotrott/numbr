@@ -17,6 +17,7 @@ const contentTypes = {
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.map': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.ico': 'image/x-icon',
@@ -80,7 +81,7 @@ async function main() {
     const rel = filename.toString()
     if (ignored.test(rel)) return
     if (rel === join('public', 'numbr.js') || rel === join('public', 'numbr.js.map')) return
-    if (!/\.(ts|js|json|html|css)$/.test(rel)) return
+    if (!/\.(ts|js|json|html|css|svg|webmanifest)$/.test(rel)) return
     pending.add(rel)
     clearTimeout(timer)
     timer = setTimeout(flush, 120)

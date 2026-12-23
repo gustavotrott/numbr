@@ -1,22 +1,23 @@
 {
-  "name": "numbr-playground",
+  "name": "calclines",
   "version": "1.0.0",
-  "description": "A smart calculator notepad with numbers and date/time modes",
+  "description": "Rascunho que faz a conta: a notepad calculator for numbers, currencies, units and dates",
   "main": "index.js",
   "scripts": {
     "test": "ava",
     "typecheck": "tsc --noEmit -p .",
     "serve": "node scripts/dev-server.js",
     "build:runtime": "node scripts/build-runtime.js --outdir public",
-    "build:static": "node scripts/build-static.js"
+    "build:static": "node scripts/build-static.js",
+    "update:rates": "node scripts/update-rates.js"
   },
-  "repository": "antonmedv/numbr",
+  "repository": "gustavotrott/numbr",
   "keywords": [
     "calculator"
   ],
   "author": "Anton Medvedev <anton@medv.io>",
   "license": "MIT",
-  "homepage": "https://numbr.dev",
+  "homepage": "https://gustavotrott.github.io/numbr/dist/",
   "devDependencies": {
     "ava": "^4.0.1",
     "esbuild": "^0.21.5"

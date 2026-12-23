@@ -1,6 +1,6 @@
 # Documentation
 
-Numbr is a smart calculator combined with a notepad. Each line is evaluated on
+CalcLines is a smart calculator combined with a notepad. Each line is evaluated on
 its own and its answer appears next to it. Words around the numbers are
 ignored, so notes and calculations live together:
 
@@ -8,7 +8,7 @@ ignored, so notes and calculations live together:
 $500 for tickets + $70 for a taxi        | 570.00 USD
 ```
 
-The playground has two **modes**, selected in the toolbar:
+The app has two **modes**, selected in the toolbar:
 
 - **Numbers** – arithmetic, percentages, currencies, aggregates and functions.
 - **Date & time** – dates, clock times and durations, in the spirit of PHP's
@@ -48,15 +48,38 @@ uses `dd/mm/yyyy`.
 
 ## Currencies
 
-Use symbols (`$`, `€`, `£`, `¥`, `₽`, `₩`), words (`dollars`, `euros`) or ISO
+Use symbols (`R$`, `$`, `€`, `£`, `¥`, `₽`, `₩`), words (`dollars`, `euros`) or ISO
 codes. Convert with `in` or `to`:
 
 - `$100 + 50 EUR`
 - `20 CAD in USD`
 - `1 btc in usd`
+- `R$ 100 in usd`
 
-The playground ships with fixed sample rates for USD, EUR, GBP, RUB, THB, BTC
-and ETH.
+Exchange rates are mid-market averages, updated daily and kept for offline use.
+
+## Units
+
+Write the unit after the number and convert with `in` or `to`. Mixed units are
+converted to the first one; different kinds cannot be combined.
+
+| Kind | Units |
+| --- | --- |
+| Length | `mm`, `cm`, `m`, `km`, `inches`, `ft`, `yd`, `mi` |
+| Area | `cm2`, `m2`, `km2`, `ft2`, `ha`, `acre` |
+| Volume | `ml`, `l`, `m3`, `tsp`, `tbsp`, `cup`, `pint`, `gal` (US measures) |
+| Weight | `mg`, `g`, `kg`, `t`, `oz`, `lb` |
+| Temperature | `C`, `F`, `K` |
+| Speed | `km/h`, `m/s`, `mph`, `knots` |
+| Data | `B`, `KB`, `MB`, `GB`, `TB`, `KiB`, `MiB`, `GiB` |
+
+- `5 km in miles` → 3.106856 mi
+- `2 kg + 300 g` → 2.3 kg
+- `3 m * 4 m` → 12 m²
+- `10 km / 2 km` → 5
+- `$10 / 4 kg` → 2.50 USD
+
+Names work too, in English or Portuguese (`10 miles`, `10 milhas`).
 
 ## Variables
 
@@ -143,6 +166,13 @@ A number followed by a unit; several can be chained (`1 hour 30 minutes`,
 minutes (`m`, `min`), hours (`h`), days (`d`), weeks (`w`), months (`mo`),
 years (`y`).
 
+### Business days
+
+`today + 10 business days`; also `working days`, `workdays` and `dias úteis`.
+`30/09/2026 - 15/09/2026 in business days` → `11 business days` (the first date
+is not counted). Only Saturdays and Sundays are skipped: holidays are counted
+as business days.
+
 ### Operations
 
 | Expression | Result |
@@ -179,5 +209,11 @@ Meeting: 10:00 + 90 min lunch   | 11:30
 | Ctrl/⌘+/ or F1 | Toggle the help panel. |
 | Ctrl/⌘+Z, Ctrl/⌘+Shift+Z | Undo and redo. |
 | Ctrl/⌘+Shift+M | Switch mode. |
+| Tab, ↑ ↓, Esc | Accept, choose or hide the suggestion under the caret. Without one, Tab inserts two spaces. |
 | Click an answer | Copy it. Pasting into the editor inserts a `lineN` reference; elsewhere, the plain value. |
-| Share | Copy a link containing the document, mode and format. |
+| Share → Copy link | Copy a link containing the document, mode and format. |
+| Share → Copy short link | The same link shortened by is.gd or da.gd, which store the document. Avoid it for private content. |
+| Export → PDF or print | Print the document with its answers, or save it as PDF from the print window. Ctrl/⌘+P does the same. |
+| Export → Image (PNG) | Send the document as a picture, or download it. |
+| Export → Copy with answers | Copy every line and its answer: plain text in chats, a table in documents and spreadsheets. |
+| Export → Spreadsheet (CSV) | Download lines, answers and plain values. Separators follow the Format setting. |

@@ -1,5 +1,5 @@
 import Big from 'big.js'
-import {apply} from './apply'
+import {apply, divide, multiply} from './apply'
 import {
   CurrencyCode,
   CurrencyRates,
@@ -12,6 +12,7 @@ import {Token} from './parser/lex'
 import {tokenToVariableName} from './parser/variables'
 import {Header, Nothing, Numbr, Percent, Result} from './results'
 import {resolveReference} from './shared'
+import {convertUnit, findUnit, normalizeUnitWord, UnitInfo} from './units'
 
 export type Context = {
   rates: CurrencyRates
@@ -75,6 +76,33 @@ export class Currency implements Node {
   }
 }
 
+export class Unit implements Node {
+  kind: 'unit' = 'unit'
+
+  constructor(
+    public token: Token,
+  ) {
+  }
+
+  evaluate(ctx: Context): Result {
+    return new Nothing()
+  }
+
+  toUnit(): UnitInfo | undefined {
+    return findUnit(normalizeUnitWord(this.token.value))
+  }
+
+  highlight() {
+    let markup: Markup = []
+    markup.push([this.token.start, this.token.end, 'unit', this.toUnit()?.name])
+    return markup
+  }
+
+  toString() {
+    return this.toUnit()?.id || '???'
+  }
+}
+
 export class Nil implements Node {
   kind: 'nil' = 'nil'
 
@@ -97,6 +125,7 @@ export class Value implements Node {
   constructor(
     public value: Token,
     public currency?: Currency,
+    public unit?: Unit,
   ) {
   }
 
@@ -111,18 +140,19 @@ export class Value implements Node {
     s = s.replace(/[\s,'_]/g, '')
       .replace(/k$/, '')
       .replace(/M$/, '')
-    return new Numbr(Big(s).mul(multiplier), this.currency?.toCurrencyCode())
+    return new Numbr(Big(s).mul(multiplier), this.currency?.toCurrencyCode(), this.unit?.toUnit())
   }
 
   highlight() {
     let markup: Markup = []
     markup.push([this.value.start, this.value.end, 'number'])
     markup.push(...this.currency?.highlight() || [])
+    markup.push(...this.unit?.highlight() || [])
     return markup
   }
 
   toString() {
-    return this.value.value + (this.currency?.toString() || '')
+    return this.value.value + (this.currency?.toString() || '') + (this.unit?.toString() || '')
   }
 }
 
@@ -192,21 +222,21 @@ export class Aggregate implements Node {
       case 'sum':
         return sum
       case 'avg':
-        return new Numbr(sum.value.div(values.length), sum.currency)
+        return sum.with(sum.value.div(values.length))
       case 'min':
         return values.reduce((acc, v) => apply((x, y) => x.lt(y) ? x : y, acc, v, rates))
       case 'max':
         return values.reduce((acc, v) => apply((x, y) => x.gt(y) ? x : y, acc, v, rates))
       case 'median': {
-        let last = values[values.length - 1]
+        let last = values.find(v => v.unit) || values[values.length - 1]
         let converted = values
-          .map(v => apply((x, _y) => x, v, last, rates).value)
+          .map(v => last.unit ? apply((_x, y) => y, last, v, rates).value : apply((x, _y) => x, v, last, rates).value)
           .sort((a, b) => a.cmp(b))
         let mid = Math.floor(converted.length / 2)
         let median = converted.length % 2 == 1
           ? converted[mid]
           : converted[mid - 1].add(converted[mid]).div(2)
-        return new Numbr(median, last.currency)
+        return last.with(median)
       }
     }
     return new Nothing()
@@ -254,7 +284,7 @@ export class FunctionCall implements Node {
       throw new Error(`Unknown function ${fn}.`)
     }
     if (a instanceof Numbr) {
-      return new Numbr(compute(a.value), a.currency)
+      return a.with(compute(a.value))
     }
     if (a instanceof Percent) {
       return new Percent(compute(a.value))
@@ -288,7 +318,7 @@ export class Unary implements Node {
 
     if (this.op.value == '-' || this.op.value == '−') {
       if (v instanceof Numbr) {
-        return new Numbr(v.value.mul(-1), v.currency)
+        return v.with(v.value.mul(-1))
       }
       if (v instanceof Percent) {
         return new Percent(v.value.mul(-1))
@@ -335,7 +365,7 @@ export class Binary implements Node {
           return apply((x, y) => x.add(y), a, b, rates)
         }
         if (a instanceof Numbr && b instanceof Percent) {
-          return new Numbr(a.value.mul(Big(1).add(b.value.div(100))), a.currency)
+          return a.with(a.value.mul(Big(1).add(b.value.div(100))))
         }
         if (a instanceof Percent && b instanceof Percent) {
           return new Percent(a.value.add(b.value))
@@ -351,7 +381,7 @@ export class Binary implements Node {
           return apply((x, y) => x.minus(y), a, b, rates)
         }
         if (a instanceof Numbr && b instanceof Percent) {
-          return new Numbr(a.value.mul(Big(1).minus(b.value.div(100))), a.currency)
+          return a.with(a.value.mul(Big(1).minus(b.value.div(100))))
 
         }
         if (a instanceof Percent && b instanceof Numbr) {
@@ -367,10 +397,10 @@ export class Binary implements Node {
       case 'х':
       case '×':
         if (a instanceof Numbr && b instanceof Numbr) {
-          return apply((x, y) => x.mul(y), a, b, rates)
+          return multiply(a, b, rates)
         }
         if (a instanceof Numbr && b instanceof Percent) {
-          return new Numbr(a.value.mul(b.value).div(100), a.currency)
+          return a.with(a.value.mul(b.value).div(100))
         }
         if (a instanceof Percent && b instanceof Numbr) {
           return new Percent(a.value.mul(b.value))
@@ -382,11 +412,7 @@ export class Binary implements Node {
 
       case '/':
         if (a instanceof Numbr && b instanceof Numbr) {
-          let c = apply((x, y) => x.div(y), a, b, rates)
-          if (a.hasCurrency && b.hasCurrency) {
-            c.currency = undefined
-          }
-          return c
+          return divide(a, b, rates)
         }
         if (a instanceof Numbr && b instanceof Percent) {
           return new Nothing()
@@ -416,6 +442,7 @@ export class Binary implements Node {
 
       case '^':
         if (a instanceof Numbr && b instanceof Numbr) {
+          if (b.unit) throw new Error(`Cannot raise to ${b.unit.name}.`)
           return apply((x, y) => x.pow(+y), a, b, rates)
         }
         if (a instanceof Numbr && b instanceof Percent) {
@@ -451,16 +478,25 @@ export class Conversion implements Node {
   constructor(
     public op: Token | undefined,
     public node: Node,
-    public currency: Currency,
+    public currency: Currency | Unit,
   ) {
   }
 
   evaluate(ctx: Context): Result {
     let rates = ctx.rates
     let a = this.node.evaluate(ctx)
+
+    if (this.currency instanceof Unit) {
+      let unit = this.currency.toUnit()
+      if (!(a instanceof Numbr) || unit == undefined) return a
+      if (a.currency) throw new Error(`Cannot convert ${a.currency} to ${unit.name}.`)
+      return new Numbr(a.unit ? convertUnit(a.value, a.unit, unit) : a.value, undefined, unit)
+    }
+
     let currencyCode = this.currency.toCurrencyCode()
 
     if (a instanceof Numbr) {
+      if (a.unit) throw new Error(`Cannot convert ${a.unit.name} to ${currencyCode}.`)
       if (a.currency == undefined) {
         return new Numbr(a.value, currencyCode)
       }
@@ -468,7 +504,7 @@ export class Conversion implements Node {
         return a
       }
       if (rates[a.currency] == undefined || rates[currencyCode] == undefined) {
-        return a
+        throw new Error(`No currency rates for ${a.currency}/${currencyCode}.`)
       }
       return new Numbr(a.value.mul(rates[a.currency]).div(rates[currencyCode]), currencyCode)
     }
@@ -508,10 +544,10 @@ export class Fraction implements Node {
     let b = this.right.evaluate(ctx)
 
     if (a instanceof Numbr && b instanceof Numbr) {
-      return new Numbr(b.value.mul(a.value).div(100), b.currency)
+      return b.with(b.value.mul(a.value).div(100))
     }
     if (a instanceof Percent && b instanceof Numbr) {
-      return new Numbr(b.value.mul(a.value).div(100), b.currency)
+      return b.with(b.value.mul(a.value).div(100))
     }
     if (a instanceof Percent && b instanceof Percent) {
       return new Percent(b.value.mul(a.value).div(100))

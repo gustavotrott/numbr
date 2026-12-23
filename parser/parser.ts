@@ -1,4 +1,5 @@
 import {findCurrencyCode} from '../currencies'
+import {findUnit, normalizeUnitWord} from '../units'
 import {
   Assignment,
   Binary,
@@ -12,6 +13,7 @@ import {
   Aggregate,
   FunctionCall,
   Unary,
+  Unit,
   Value,
   Variable
 } from '../nodes'
@@ -104,10 +106,10 @@ function expression(p: Parser): Node {
     if (operators.into.has(op.value)) {
       // Conversion
       if (p.is('word')) {
-        let currency = toCurrency(p.current)
+        let target = toUnit(p.current) || toCurrency(p.current)
         p.next()
-        if (currency != undefined) {
-          node = new Conversion(op, node, currency)
+        if (target != undefined) {
+          node = new Conversion(op, node, target)
         }
         p.skip()
       }
@@ -189,11 +191,19 @@ function toCurrency(token: Token | undefined): Currency | undefined {
   if (token == undefined) {
     return undefined
   }
+  if (toUnit(token)) return undefined
   let code = findCurrencyCode(token.value)
   if (code) {
     return new Currency(token)
   }
   return undefined
+}
+
+/** `cup` is a unit; `CUP`, the Cuban peso. */
+function toUnit(token: Token): Unit | undefined {
+  if (token.kind != 'word' || findUnit(normalizeUnitWord(token.value)) == undefined) return undefined
+  if (token.value.length > 2 && token.value == token.value.toUpperCase() && findCurrencyCode(token.value)) return undefined
+  return new Unit(token)
 }
 
 function number(p: Parser): Node {
@@ -203,6 +213,7 @@ function number(p: Parser): Node {
     p.next()
     currency = toCurrency(p.current)
     if (currency) node.currency = currency
+    else if (!node.currency) node.unit = toUnit(p.current)
     p.skip()
     return node
   }
@@ -210,8 +221,8 @@ function number(p: Parser): Node {
     let currency = toCurrency(p.words.length > 0 ? p.words[p.words.length - 1] : undefined)
     let node: Node = new Variable(p.current)
     p.next()
-    currency = toCurrency(p.current) || currency
-    if (currency) node = new Conversion(undefined, node, currency)
+    let target = toCurrency(p.current) || currency || toUnit(p.current)
+    if (target) node = new Conversion(undefined, node, target)
     p.skip()
     return node
   }
@@ -225,8 +236,8 @@ function number(p: Parser): Node {
     let currency = toCurrency(p.words.length > 0 ? p.words[p.words.length - 1] : undefined)
     let node: Node = new Reference(p.current)
     p.next()
-    currency = toCurrency(p.current) || currency
-    if (currency) node = new Conversion(undefined, node, currency)
+    let target = toCurrency(p.current) || currency || toUnit(p.current)
+    if (target) node = new Conversion(undefined, node, target)
     p.skip()
     return node
   }

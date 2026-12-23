@@ -37,7 +37,8 @@ export function formatDateTime(dt: DateTimeValue, format: FormatConfig): string 
 }
 
 function plural(n: number, unit: DurationUnit): string {
-  return Math.abs(n) == 1 ? unit : `${unit}s`
+  let name = unit == 'workday' ? 'business day' : unit
+  return Math.abs(n) == 1 ? name : `${name}s`
 }
 
 export function formatDuration(d: Duration, format: FormatConfig): string {
@@ -47,6 +48,12 @@ export function formatDuration(d: Duration, format: FormatConfig): string {
   }
 
   if (d.isZero) return '0 seconds'
+
+  if (d.workdays != 0) {
+    let text = `${formatNumber(d.workdays, format, {maxDecimals: 2})} ${plural(d.workdays, 'workday')}`
+    let rest = new Duration(d.months, d.seconds)
+    return rest.isZero ? text : `${formatDuration(rest, format)} ${text}`
+  }
 
   let negative = d.months < 0 || (d.months == 0 && d.seconds < 0)
   let months = Math.abs(d.months)

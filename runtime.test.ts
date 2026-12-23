@@ -1,5 +1,6 @@
 import test from 'ava'
-import {evaluateText, Mode} from './runtime'
+import type {CurrencyCode} from './currencies'
+import {defaultRates, evaluateText, Mode, ratesFromUsdQuotes} from './runtime'
 
 // Tuesday, 15 September 2026, 14:30:00 (local time).
 const now = new Date(2026, 8, 15, 14, 30, 0)
@@ -204,4 +205,113 @@ test('portuguese keywords and units', t => {
   t.deepEqual(results('hoje + 2 semanas\namanhã 10h30\n10:00 + 90 segundos', 'datetime', 'comma-decimal'), [
     '29/09/2026 (Tue)', '16/09/2026 10:30 (Wed)', '10:01:30',
   ])
+})
+
+// --- Currencies ---------------------------------------------------------------
+
+test('quotes per dollar become dollars per unit', t => {
+  const rates = ratesFromUsdQuotes({BRL: 5, EUR: 0.8, BAD: 0})
+  const run = (text: string) => evaluateText(text, {rates, now})[0].result
+  t.is(run('1 eur in usd'), '1.25 USD')
+  t.is(run('$10 in brl'), '50.00 BRL')
+  t.is(run('R$ 100 in usd'), '20.00 USD')
+  t.is(run('R$100 + R$50'), '150.00 BRL')
+  t.is(run('100 reais in eur'), '16.00 EUR')
+  t.regex(run('1 usd in jpy'), /No currency rates/)
+})
+
+test('the bundled rates point the right way', t => {
+  t.true(defaultRates['EUR' as CurrencyCode] > 0.8)
+  t.true(defaultRates['GBP' as CurrencyCode] > 1)
+  t.true(defaultRates['BRL' as CurrencyCode] < 1)
+  t.true(defaultRates['BTC' as CurrencyCode] > 1000)
+})
+
+// --- Units --------------------------------------------------------------------
+
+const unitCases: [string, string][] = [
+  ['5 km in miles', '3.106856 mi'],
+  ['5km + 300m', '5.3 km'],
+  ['2 kg + 300 g', '2.3 kg'],
+  ['300 g + 2 kg', '2,300 g'],
+  ['5kg * 2', '10 kg'],
+  ['5k', '5,000'],
+  ['5k usd', '5,000.00 USD'],
+  ['180 C in F', '356 °F'],
+  ['180°C to °F', '356 °F'],
+  ['98.6 F in C', '37 °C'],
+  ['0 C in K', '273.15 K'],
+  ['100 km/h in mph', '62.137119 mph'],
+  ['10 m/s in km/h', '36 km/h'],
+  ['3 m * 4 m', '12 m²'],
+  ['10 ft * 12 ft in m2', '11.148365 m²'],
+  ['50 m² in ft²', '538.195521 ft²'],
+  ['2 m^3 in liters', '2,000 L'],
+  ['$5 * 3 kg', '15.00 USD'],
+  ['$10 / 4 kg', '2.50 USD'],
+  ['10 km / 2 km', '5'],
+  ['2 cups in ml', '473.176473 mL'],
+  ['10 CUP', '10.00 CUP'],
+  ['1.5GB in MB', '1,500 MB'],
+  ['100 kg + 10%', '110 kg'],
+  ['20% of 50 kg', '10 kg'],
+  ['round(2.6 kg)', '3 kg'],
+  ['10 milhas em km', '10 mi'],
+  ['12 inches in cm', '30.48 cm'],
+  ['2 kg + 3 m', 'Cannot convert meters to kilograms.'],
+  ['5 kg in usd', 'Cannot convert kilograms to USD.'],
+  ['$5 in kg', 'Cannot convert USD to kilograms.'],
+  ['$5 + 2 kg', 'Cannot combine USD and kilograms.'],
+  ['2 kg * 3 kg', 'Cannot multiply kilograms by kilograms.'],
+]
+for (const [expression, expected] of unitCases) {
+  test(`unit: ${expression}`, t => t.deepEqual(results(expression), [expected]))
+}
+
+test('units in aggregates, variables and references', t => {
+  t.deepEqual(results('1 kg\n500 g\nsum\navg\nmin\nmedian'), ['1 kg', '500 g', '1.5 kg', '0.75 kg', '0.5 kg', '0.75 kg'])
+  t.deepEqual(results('d = 5 km\nd in m\nprev / 2\n7\nprev kg'), ['5 km', '5,000 m', '2,500 m', '7', '7 kg'])
+})
+
+test('a variable is not matched at the start of a longer word', t => {
+  t.deepEqual(results('m = 3\n5 miles\ng = 2\n5 grams\nm * g'), ['3', '5 mi', '2', '5 g', '6'])
+})
+
+test('units follow the comma-decimal format', t => {
+  t.deepEqual(results('1,5 kg + 1.000 g', 'numbers', 'comma-decimal'), ['2,5 kg'])
+})
+
+// --- Business days ------------------------------------------------------------
+
+test('business days skip weekends', t => {
+  // 2026-09-15 is a Tuesday.
+  t.deepEqual(results('today + 3 business days\ntoday + 4 working days\ntoday - 2 workdays\n5 business days ago\nin 10 business days\nnext business day', 'datetime'), [
+    '09/18/2026 (Fri)', '09/21/2026 (Mon)', '09/11/2026 (Fri)', '09/08/2026 (Tue)', '09/29/2026 (Tue)', '09/16/2026 (Wed)',
+  ])
+  t.deepEqual(results('19/09/2026 + 1 dia útil\nhoje + 10 dias úteis\n18/09/2026 09:00 + 1 business day', 'datetime', 'comma-decimal'), [
+    '21/09/2026 (Mon)', '29/09/2026 (Tue)', '21/09/2026 09:00 (Mon)',
+  ])
+})
+
+test('counting business days between dates', t => {
+  t.deepEqual(results([
+    '30/09/2026 - 15/09/2026 in business days',
+    '15/09/2026 - 30/09/2026 in dias úteis',
+    'd = 30/09/2026 - 15/09/2026',
+    'd in business days',
+    '15/09/2026 + 11 business days',
+    '20/09/2026 - 19/09/2026 in business days',
+  ].join('\n'), 'datetime', 'comma-decimal'), [
+    '11 business days', '-11 business days', '15 days', '11 business days', '30/09/2026 (Wed)', '0 business days',
+  ])
+})
+
+test('business days that make no sense report an error', t => {
+  t.deepEqual(results('10:00 + 1 business day\n3 weeks in business days\n5 business days in hours\ntoday + 1.5 business days', 'datetime'), [
+    'Cannot add business days to a time of day.',
+    'Business days can only be counted between two dates.',
+    'Business days cannot be converted to hours.',
+    'Business days must be a whole number.',
+  ])
+  t.deepEqual(results('2 x 5 business days', 'datetime'), ['10 business days'])
 })

@@ -47,6 +47,19 @@ export class DateValue implements Result {
     return DateValue.fromEpochDays(this.epochDays + days)
   }
 
+  /** Moves over business days: weekends are not counted. */
+  addWorkdays(count: number): DateValue {
+    if (!Number.isInteger(count)) throw new Error('Business days must be a whole number.')
+    if (Math.abs(count) > 1e6) throw new Error('Too many business days.')
+    let step = count < 0 ? -1 : 1
+    let date: DateValue = this
+    for (let left = Math.abs(count); left > 0;) {
+      date = date.addDays(step)
+      if (date.weekday != 0 && date.weekday != 6) left--
+    }
+    return date
+  }
+
   withTime(seconds: number): DateTimeValue {
     return new DateTimeValue(this.year, this.month, this.day, seconds)
   }
@@ -116,9 +129,9 @@ export class DateTimeValue implements Result {
   }
 }
 
-export type DurationUnit = 'second' | 'minute' | 'hour' | 'day' | 'week' | 'month' | 'year'
+export type DurationUnit = 'second' | 'minute' | 'hour' | 'day' | 'week' | 'month' | 'year' | 'workday'
 
-export const unitSeconds: Record<Exclude<DurationUnit, 'month' | 'year'>, number> = {
+export const unitSeconds: Record<Exclude<DurationUnit, 'month' | 'year' | 'workday'>, number> = {
   second: 1,
   minute: SECONDS_PER_MINUTE,
   hour: SECONDS_PER_HOUR,
@@ -142,17 +155,22 @@ export class Duration implements Result {
     public months: number,
     public seconds: number,
     public unit?: DurationUnit,
+    /** Business days, kept apart because their length depends on the weekends in the way. */
+    public workdays = 0,
+    /** The two dates this span was measured between, as days since the epoch. */
+    public between?: { from: number, to: number },
   ) {
   }
 
   static of(amount: number, unit: DurationUnit): Duration {
+    if (unit == 'workday') return new Duration(0, 0, undefined, amount)
     if (unit == 'month') return new Duration(amount, 0)
     if (unit == 'year') return new Duration(amount * 12, 0)
     return new Duration(0, amount * unitSeconds[unit])
   }
 
   get isZero(): boolean {
-    return this.months == 0 && this.seconds == 0
+    return this.months == 0 && this.seconds == 0 && this.workdays == 0
   }
 
   /** True when the span is a whole number of days (no hours/minutes/seconds). */
@@ -161,15 +179,16 @@ export class Duration implements Result {
   }
 
   add(other: Duration): Duration {
-    return new Duration(this.months + other.months, this.seconds + other.seconds, this.unit || other.unit)
+    return new Duration(this.months + other.months, this.seconds + other.seconds, this.unit || other.unit, this.workdays + other.workdays)
   }
 
   negate(): Duration {
-    return new Duration(-this.months, -this.seconds, this.unit)
+    return new Duration(-this.months, -this.seconds, this.unit, -this.workdays,
+      this.between && {from: this.between.to, to: this.between.from})
   }
 
   scale(factor: number): Duration {
-    return new Duration(this.months * factor, this.seconds * factor, this.unit)
+    return new Duration(this.months * factor, this.seconds * factor, this.unit, this.workdays * factor)
   }
 
   /** Approximate total in seconds, using average month length. */
@@ -179,6 +198,16 @@ export class Duration implements Result {
 
   /** Amount expressed in `unit` (approximate for months/years when seconds are involved and vice versa). */
   amountIn(unit: DurationUnit): number {
+    if (unit == 'workday') {
+      if (this.between) return countWorkdays(this.between.from, this.between.to)
+      if (this.months != 0 || this.seconds != 0) {
+        throw new Error('Business days can only be counted between two dates.')
+      }
+      return this.workdays
+    }
+    if (this.workdays != 0) {
+      throw new Error(`Business days cannot be converted to ${unit}s.`)
+    }
     if (unit == 'month') {
       return this.months + this.seconds / (AVERAGE_DAYS_PER_MONTH * SECONDS_PER_DAY)
     }
@@ -189,8 +218,21 @@ export class Duration implements Result {
   }
 
   withUnit(unit: DurationUnit): Duration {
-    return new Duration(this.months, this.seconds, unit)
+    return new Duration(this.months, this.seconds, unit, this.workdays, this.between)
   }
+}
+
+/** Business days after `from`, up to and including `to`; negative when `to` comes first. */
+function countWorkdays(from: number, to: number): number {
+  if (to < from) return -countWorkdays(to, from)
+  let days = to - from
+  let weeks = Math.floor(days / 7)
+  let count = weeks * 5
+  for (let day = from + weeks * 7 + 1; day <= to; day++) {
+    let weekday = DateValue.fromEpochDays(day).weekday
+    if (weekday != 0 && weekday != 6) count++
+  }
+  return count
 }
 
 export function daysInMonth(year: number, month: number): number {

@@ -1,5 +1,6 @@
 import Big from 'big.js'
 import {CurrencyCode} from './currencies'
+import type {UnitInfo} from './units'
 
 export interface Result {}
 
@@ -13,10 +14,16 @@ export class Numbr implements Result {
   constructor(
     public value: Big,
     public currency?: CurrencyCode,
+    public unit?: UnitInfo,
   ) {
     if (currency?.toUpperCase() != currency) {
       throw new Error(`The currency ${currency} is in lowercase!`)
     }
+  }
+
+  /** The same currency or unit with another amount. */
+  with(value: Big): Numbr {
+    return new Numbr(value, this.currency, this.unit)
   }
 
   get hasCurrency(): boolean {
