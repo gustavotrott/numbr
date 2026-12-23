@@ -639,6 +639,10 @@
     const link = `${location.origin}${location.pathname}#${plainShareHash()}`
     const check = location.protocol === 'https:' && link.length < 30000
       ? `<a href="${link}">Open this calculation and check it</a>` : ''
+    // The results column is as wide as the longest answer, so notes get the rest.
+    // Error messages and very long answers wrap.
+    const longest = Math.max(...report.rows.map(({line}) => line.kind === 'error' ? 0 : exportAnswer(line).length), 0)
+    printSheet.style.setProperty('--answer-chars', Math.min(26, Math.max(10, longest)))
     printSheet.innerHTML = `
       <div class="print-top">
         <svg viewBox="0 0 64 64" width="40" height="40"><rect width="64" height="64" rx="15"/><path d="${MARK_LINE}"/><path class="bar" d="${MARK_BAR}"/></svg>
