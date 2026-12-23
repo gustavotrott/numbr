@@ -315,3 +315,8 @@ test('business days that make no sense report an error', t => {
   ])
   t.deepEqual(results('2 x 5 business days', 'datetime'), ['10 business days'])
 })
+
+test('aggregate lines tell how many values they combined', t => {
+  const lines = evaluateText('9\n# Trip\n$10\nnote\n$20\ntotal\navg\ntotal * 2', {now})
+  t.deepEqual(lines.map(l => l.combined), [undefined, undefined, undefined, undefined, undefined, 2, 2, undefined])
+})

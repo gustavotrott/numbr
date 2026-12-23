@@ -36,6 +36,8 @@ export type EvaluatedLine = {
   kind: string
   warnings: { start: number, end: number, message: string }[]
   highlight: HighlightSegment[]
+  /** For lines such as `total`: how many values above were combined. */
+  combined?: number
 }
 
 /**
@@ -73,6 +75,7 @@ type LineOutcome = {
   markup: Markup
   warnings: { start: number, end: number, message: string }[]
   isAggregate: boolean
+  combined?: number
 }
 
 export function evaluateText(text: string, options: EvaluateOptions = {}): EvaluatedLine[] {
@@ -125,11 +128,13 @@ export function evaluateText(text: string, options: EvaluateOptions = {}): Evalu
       } else {
         const {normalized, map} = normalizeLine(expression, format)
         const [node, parseWarnings] = parse(lex(normalized, knownVars))
-        const result = node.evaluate(createContext({rates, answers, line: lineIndex, vars, aggregateLines}))
+        const context = createContext({rates, answers, line: lineIndex, vars, aggregateLines})
+        const result = node.evaluate(context)
         if (node instanceof Assignment) {
           knownVars.push(tokenToVariableName(node.variable))
         }
         outcome = {result, markup: node.highlight(), warnings: parseWarnings, isAggregate: node instanceof Aggregate}
+        if (node instanceof Aggregate) outcome.combined = node.collect(context).length
         highlight = mapSegmentsToOriginal(buildHighlightSegments(normalized, outcome.markup), map, expression.length)
         warnings = mapWarningsToOriginal(parseWarnings, map, expression.length)
         const assigned = node instanceof Assignment ? tokenToVariableName(node.variable) : undefined
@@ -143,7 +148,9 @@ export function evaluateText(text: string, options: EvaluateOptions = {}): Evalu
       const kind = outcome.isAggregate ? 'total' : formatted.kind
       const comment = commentSegment(expression)
       if (comment) highlight.push(comment)
-      return line(expression, formatted.text, formatted.raw, kind, warnings, highlight)
+      const evaluated = line(expression, formatted.text, formatted.raw, kind, warnings, highlight)
+      if (outcome.combined != undefined) evaluated.combined = outcome.combined
+      return evaluated
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error'
       answers.push(new Nothing())

@@ -213,7 +213,7 @@ Meeting: 10:00 + 90 min lunch   | 11:30
 | Click an answer | Copy it. Pasting into the editor inserts a `lineN` reference; elsewhere, the plain value. |
 | Share → Copy link | Copy a link containing the document, mode and format. |
 | Share → Copy short link | The same link shortened by is.gd or da.gd, which store the document. Avoid it for private content. |
-| Export → PDF or print | Print the document with its answers, or save it as PDF from the print window. Ctrl/⌘+P does the same. |
-| Export → Image (PNG) | Send the document as a picture, or download it. |
+| Export → PDF or print | A calculation report with the answers, the value of each variable and a link to check it. Pick “Save as PDF” in the print window. Ctrl/⌘+P does the same. |
+| Export → Image (PNG) | The same report as a picture, to send or download. |
 | Export → Copy with answers | Copy every line and its answer: plain text in chats, a table in documents and spreadsheets. |
-| Export → Spreadsheet (CSV) | Download lines, answers and plain values. Separators follow the Format setting. |
+| Export → Spreadsheet (CSV) | Download lines, the values used, answers and plain numbers. Separators follow the Format setting. |

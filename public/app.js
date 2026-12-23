@@ -407,10 +407,17 @@
     return new Uint8Array(await new Blob(chunks).arrayBuffer())
   }
 
+  function sharePayload() {
+    return new TextEncoder().encode(JSON.stringify({m: currentMode(), f: formatSelect.value, t: input.value}))
+  }
+
+  function plainShareHash() {
+    return `d=${toBase64Url(sharePayload())}`
+  }
+
   async function shareLink() {
-    const payload = JSON.stringify({m: currentMode(), f: formatSelect.value, t: input.value})
-    const bytes = new TextEncoder().encode(payload)
-    let hash = `d=${toBase64Url(bytes)}`
+    const bytes = sharePayload()
+    let hash = plainShareHash()
     try {
       const packed = `z=${toBase64Url(await pipeBytes(bytes, new CompressionStream('deflate-raw')))}`
       if (packed.length < hash.length) hash = packed
@@ -573,19 +580,78 @@
     return header ? header.result.trim() : 'CalcLines'
   }
 
+  /** `8,500` for `gross`: the values behind the names used on a line. */
+  function valuesUsed(line) {
+    const values = new Map()
+    for (const segment of line.highlight) {
+      if (segment.hint) values.set(line.expression.slice(segment.start, segment.end).toLowerCase(), segment.hint)
+    }
+    return [...values].map(([name, value]) => `${name} = ${value}`)
+  }
+
+  /** `from 3 values` next to a total, so it is clear where it came from. */
+  function combinedNote(line) {
+    if (line.combined === undefined) return ''
+    return `from ${line.combined} value${line.combined === 1 ? '' : 's'}`
+  }
+
+  const MARK_LINE = 'M11 33c7 0 13-7 13-14 0-5-6-5-6 1 0 7 3 13 8 13 7 0 12-7 12-14 0-5-6-5-6 1 0 7 3 13 8 13 5 0 9-3 13-8'
+  const MARK_BAR = 'M12 47h40'
+  const REPORT_NOTE = 'Results calculated automatically by CalcLines'
+
+  function formatDay(year, month, day) {
+    return formatSelect.value === 'comma-decimal' ? `${day}/${month}/${year}` : `${month}/${day}/${year}`
+  }
+
+  /** What the PDF and the image have in common. */
+  function buildReport(lines) {
+    const two = (n) => String(n).padStart(2, '0')
+    const now = new Date()
+    const headers = lines.filter((line) => line.kind === 'header')
+    const first = lines.findIndex((line) => line.expression.trim() !== '')
+    // A single header on top is the title of the document; more than one are sections.
+    const titled = headers.length === 1 && lines[first] === headers[0] && headers[0].result.trim() !== ''
+    const rows = lines.map((line, index) => ({line, number: index + 1})).slice(titled ? first + 1 : 0)
+    while (rows.length && rows[0].line.expression.trim() === '') rows.shift()
+    const usesRates = currentMode() === 'numbers' && ratesDate
+      && lines.some((line) => line.highlight.some((segment) => segment.tag === 'currency'))
+    return {
+      title: titled ? headers[0].result.trim() : currentMode() === 'datetime' ? 'Date & time calculation' : 'Calculation',
+      stamp: `${formatDay(now.getFullYear(), two(now.getMonth() + 1), two(now.getDate()))} ${two(now.getHours())}:${two(now.getMinutes())}`,
+      rates: usesRates ? `Exchange rates of ${formatRatesDate()}` : '',
+      rows,
+    }
+  }
+
   function renderPrintSheet(lines) {
-    // Line numbers only matter on paper when something refers to them.
-    const numbered = lines.some((line) => line.highlight.some((segment) =>
-      segment.tag === 'reference' && /^line/i.test(line.expression.slice(segment.start, segment.end))))
-    const rows = lines.map((line, index) => {
-      const number = numbered ? `<td class="print-number">${index + 1}</td>` : ''
+    const report = buildReport(lines)
+    const rows = report.rows.map(({line, number}) => {
       const kind = ['header', 'description', 'total', 'comment'].includes(line.kind) ? line.kind : undefined
-      const text = line.kind === 'header' ? line.result : line.expression
-      const segments = line.kind === 'header' ? [] : line.highlight
-      return `<tr class="print-${line.kind}">${number}<td>${buildLineHtml(text, segments, kind, index)}</td>`
-        + `<td class="print-answer"><span class="row-value ${line.kind}">${escapeHtml(exportAnswer(line))}</span></td></tr>`
+      const header = line.kind === 'header'
+      const text = buildLineHtml(header ? line.result : line.expression, header ? [] : line.highlight, kind, -1)
+      const note = combinedNote(line)
+      const answer = exportAnswer(line)
+      return `<tr class="print-${line.kind}"><td class="print-number">${line.kind === 'nothing' ? '' : number}</td>`
+        + `<td>${text}${note ? `<span class="print-note">${note}</span>` : ''}</td>`
+        + `<td class="print-answer">${answer && line.kind !== 'error' ? '<span class="print-equals">=</span>' : ''}${escapeHtml(answer)}</td></tr>`
     })
-    printSheet.innerHTML = `<table><tbody>${rows.join('')}</tbody></table>`
+    // Opens the live document, so whoever gets the PDF can check the numbers.
+    const link = `${location.origin}${location.pathname}#${plainShareHash()}`
+    const check = location.protocol === 'https:' && link.length < 30000
+      ? `<a href="${link}">Open this calculation and check it</a>` : ''
+    printSheet.innerHTML = `
+      <div class="print-top">
+        <svg viewBox="0 0 64 64" width="40" height="40"><rect width="64" height="64" rx="15"/><path d="${MARK_LINE}"/><path class="bar" d="${MARK_BAR}"/></svg>
+        <div><strong>${escapeHtml(report.title)}</strong><span>Calculated with CalcLines</span></div>
+        <div class="print-stamp">${report.stamp}</div>
+      </div>
+      <table>
+        <thead><tr><th class="print-number">#</th><th>Calculation</th><th class="print-answer">Result</th></tr></thead>
+        <tbody>${rows.join('')}</tbody>
+      </table>
+      <div class="print-foot">
+        <span>${[REPORT_NOTE, report.rates].filter(Boolean).join(' · ')}</span>${check}
+      </div>`
   }
 
   // Hooked to the print events so that the browser's own Ctrl/⌘+P works too.
@@ -602,13 +668,16 @@
   async function copyDocument(lines) {
     const text = lines.map((line) => {
       const answer = exportAnswer(line)
-      return answer ? `${line.expression.trimEnd()} → ${answer}` : line.expression.trimEnd()
+      const values = valuesUsed(line)
+      const used = values.length ? ` (${values.join(', ')})` : ''
+      return answer ? `${line.expression.trimEnd()}${used} → ${answer}` : line.expression.trimEnd()
     }).join('\n')
     const html = '<table>' + lines.map((line) => {
       const bold = line.kind === 'header' || line.kind === 'total' ? 'font-weight:bold;' : ''
       const expression = line.kind === 'header' ? line.result : line.expression
       // mso-number-format keeps Excel from reading the expression as a formula.
       return `<tr><td style="${bold}mso-number-format:'\\@'">${escapeHtml(expression)}</td>`
+        + `<td style="color:#687a70">${escapeHtml(valuesUsed(line).join(', '))}</td>`
         + `<td style="${bold}text-align:right">${escapeHtml(exportAnswer(line))}</td></tr>`
     }).join('') + '</table>'
     try {
@@ -631,10 +700,10 @@
       const expression = line.expression.replace(/^(?=\s*[=+\-@])/, "'")
       const raw = line.kind === 'error' ? '' : line.raw
       const isNumber = /^-?\d+(\.\d+)?(e[+-]?\d+)?%?$/i.test(raw)
-      return [String(index + 1), expression, exportAnswer(line), comma && isNumber ? raw.replace('.', ',') : raw]
+      return [String(index + 1), expression, valuesUsed(line).join(' | '), exportAnswer(line), comma && isNumber ? raw.replace('.', ',') : raw]
     })
     // The BOM is how Excel recognises UTF-8.
-    return '\uFEFF' + [['Line', 'Expression', 'Result', 'Value'], ...rows]
+    return '\uFEFF' + [['Line', 'Expression', 'Values used', 'Result', 'Value'], ...rows]
       .map((row) => row.map(cell).join(comma ? ';' : ',')).join('\r\n') + '\r\n'
   }
 
@@ -648,56 +717,102 @@
     setTimeout(() => URL.revokeObjectURL(link.href), 10000)
   }
 
-  /** Splits a line in pieces of the given width, breaking at spaces when possible. */
-  function wrapText(ctx, text, width) {
-    const rows = []
-    let start = 0
-    while (start < text.length) {
-      let end = start
-      let space = -1
-      while (end < text.length) {
-        const next = end + (text.codePointAt(end) > 0xffff ? 2 : 1)
-        if (end > start && ctx.measureText(text.slice(start, next)).width > width) break
-        if (/\s/.test(text[end])) space = next
-        end = next
+  /**
+   * Places styled pieces ({text, color, bold, italic, hint}) in rows of the given
+   * width. A piece with a hint is as wide as the longer of the two, so hints
+   * never run into each other.
+   */
+  function layoutPieces(ctx, pieces, width, font) {
+    const rows = [{items: [], width: 0, hinted: false}]
+    const place = (piece, text) => {
+      ctx.font = font(piece)
+      let size = ctx.measureText(text).width
+      if (piece.hint) {
+        ctx.font = font({hint: true})
+        size = Math.max(size, ctx.measureText(piece.hint).width)
       }
-      if (end < text.length && space > start) end = space
-      rows.push([start, end])
-      start = end
+      let row = rows[rows.length - 1]
+      if (row.width + size > width && row.items.length) {
+        if (/^\s+$/.test(text)) return
+        row = {items: [], width: 0, hinted: false}
+        rows.push(row)
+      }
+      if (size > width && !piece.hint && [...text].length > 1) {
+        for (const ch of text) place(piece, ch)
+        return
+      }
+      row.items.push({...piece, text, x: row.width})
+      row.width += size
+      if (piece.hint) row.hinted = true
     }
-    return rows.length ? rows : [[0, 0]]
+    for (const piece of pieces) {
+      if (piece.hint) place(piece, piece.text)
+      else for (const word of piece.text.match(/\s+|\S+/g) || []) place(piece, word)
+    }
+    return rows
   }
 
   /** Draws the document as a picture, always with the light palette. */
   function renderImage(lines) {
+    const report = buildReport(lines)
     const palette = getComputedStyle(printSheet)
     const color = (name) => palette.getPropertyValue(name).trim()
     const tokenColor = (tag) => color(`--c-${tag}`) || color('--text')
-    const family = getComputedStyle(document.body).fontFamily
-    const font = (bold, italic) => `${italic ? 'italic ' : ''}${bold ? '600 ' : ''}15px ${family}`
-    const pad = 28, gap = 32, rowHeight = 25
+    const mono = getComputedStyle(document.body).fontFamily
+    const ui = getComputedStyle(exportButton).fontFamily
+    const font = (piece) => piece.hint === true ? `10.5px ${mono}`
+      : `${piece.italic ? 'italic ' : ''}${piece.bold ? '600 ' : ''}15px ${mono}`
+    const pad = 28, numberWidth = 34, gap = 24, inner = 18
+    const rowHeight = 28, hintHeight = 11, topHeight = 84, headHeight = 34, footHeight = 52
 
     const canvas = document.createElement('canvas')
     const ctx = canvas.getContext('2d')
-    ctx.font = font(true)
 
-    const rows = lines.map((line) => {
-      const header = line.kind === 'header'
-      return {line, text: header ? line.result : line.expression.trimEnd(), answer: exportAnswer(line)}
+    const rows = report.rows.map(({line, number}) => {
+      const kind = line.kind
+      const bold = kind === 'header' || kind === 'total'
+      const italic = kind === 'description' || kind === 'comment'
+      const base = bold || italic ? tokenColor(kind) : color('--text')
+      const text = kind === 'header' ? line.result : line.expression.trimEnd()
+      const pieces = []
+      let at = 0
+      const push = (end, fill, hint) => {
+        if (end > at) pieces.push({text: text.slice(at, end), color: fill, bold, italic, hint})
+        at = Math.max(at, end)
+      }
+      const segments = kind === 'header' ? [] : line.highlight.slice().sort((a, b) => a.start - b.start)
+      for (const segment of segments) {
+        push(Math.min(segment.start, text.length), base)
+        push(Math.min(segment.end, text.length), kind === 'total' ? base : tokenColor(segment.tag), segment.hint)
+      }
+      push(text.length, base)
+      const note = combinedNote(line)
+      if (note) pieces.push({text: `  ${note}`, color: color('--muted')})
+      const answer = exportAnswer(line)
+      const answerPieces = answer ? [{
+        text: answer, bold: kind !== 'error',
+        color: kind === 'error' ? color('--c-error') : kind === 'total' ? color('--accent') : color('--text'),
+      }] : []
+      return {kind, number, pieces, answerPieces}
     })
-    const widest = (key, max) => Math.min(max, Math.ceil(Math.max(0, ...rows.map((row) => ctx.measureText(row[key]).width))))
-    const textWidth = Math.max(180, widest('text', 460))
-    const answerWidth = widest('answer', 300)
-    const width = pad * 2 + textWidth + (answerWidth ? gap + answerWidth : 0)
 
-    let height = pad
+    const widest = (key, max) => Math.min(max, Math.ceil(Math.max(0, ...rows.map((row) => layoutPieces(ctx, row[key], Infinity, font)[0].width))))
+    const textWidth = Math.max(250, widest('pieces', 480))
+    const answerWidth = Math.max(90, widest('answerPieces', 300))
+    const answerLeft = pad + numberWidth + textWidth + gap
+    const width = answerLeft + inner * 2 + 24 + answerWidth
+
+    let height = topHeight + headHeight
     for (const row of rows) {
-      row.textRows = wrapText(ctx, row.text, textWidth)
-      row.answerRows = wrapText(ctx, row.answer, answerWidth)
+      row.left = layoutPieces(ctx, row.pieces, textWidth, font)
+      row.right = layoutPieces(ctx, row.answerPieces, answerWidth, font)
       row.top = height
-      height += rowHeight * Math.max(row.textRows.length, row.answerRows.length)
+      const leftHeight = row.left.reduce((sum, r) => sum + rowHeight + (r.hinted ? hintHeight : 0), 0)
+      row.height = Math.max(leftHeight, row.right.length * rowHeight)
+      height += row.height
     }
-    height += pad
+    const bottom = height
+    height += footHeight
 
     // Phones refuse very large canvases: long documents get fewer pixels, down to
     // the point where the text would be hard to read.
@@ -706,48 +821,77 @@
     canvas.width = Math.floor(width * scale)
     canvas.height = Math.floor(height * scale)
     ctx.scale(scale, scale)
-    ctx.fillStyle = color('--panel')
-    ctx.fillRect(0, 0, width, height)
     ctx.textBaseline = 'middle'
 
-    for (const {line, text, answer, textRows, answerRows, top} of rows) {
-      const kind = line.kind
-      const strong = kind === 'header' || kind === 'total'
-      const italic = kind === 'description' || kind === 'comment'
-      const base = strong || italic ? tokenColor(kind) : color('--text')
-      const segments = kind === 'header' ? [] : line.highlight.slice().sort((a, b) => a.start - b.start)
-
-      textRows.forEach(([start, end], index) => {
-        const y = top + rowHeight * (index + 0.5)
-        let x = pad
-        const draw = (from, to, fill) => {
-          if (to <= from) return
-          const piece = text.slice(from, to)
-          ctx.font = font(strong, italic)
-          ctx.fillStyle = fill
-          ctx.fillText(piece, x, y)
-          x += ctx.measureText(piece).width
-        }
-        let at = start
-        for (const segment of segments) {
-          const from = Math.max(at, segment.start)
-          const to = Math.min(end, segment.end)
-          if (to <= from) continue
-          draw(at, from, base)
-          draw(from, to, kind === 'total' ? base : tokenColor(segment.tag))
-          at = to
-        }
-        draw(at, end, base)
-      })
-
-      ctx.font = font(strong)
-      ctx.fillStyle = kind === 'error' ? color('--c-error') : strong ? base : color('--text')
-      ctx.textAlign = 'right'
-      answerRows.forEach(([start, end], index) => {
-        ctx.fillText(answer.slice(start, end).trim(), width - pad, top + rowHeight * (index + 0.5))
-      })
-      ctx.textAlign = 'left'
+    const fill = (name, x, y, w, h) => {
+      ctx.fillStyle = color(name)
+      ctx.fillRect(x, y, w, h)
     }
+    const write = (text, x, y, style, name, align = 'left', max) => {
+      ctx.font = style
+      ctx.fillStyle = name.startsWith('--') ? color(name) : name
+      ctx.textAlign = align
+      ctx.fillText(text, x, y, max)
+    }
+
+    fill('--panel', 0, 0, width, height)
+
+    // Top band
+    fill('--accent', 0, 0, width, topHeight)
+    ctx.save()
+    ctx.translate(pad - 8, topHeight / 2 - 28)
+    ctx.scale(0.88, 0.88)
+    ctx.lineWidth = 5
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    ctx.strokeStyle = '#ffffff'
+    ctx.stroke(new Path2D(MARK_LINE))
+    ctx.strokeStyle = color('--marker')
+    ctx.stroke(new Path2D(MARK_BAR))
+    ctx.restore()
+    const titleLeft = pad + 54
+    write(report.stamp, width - pad, topHeight / 2 + 12, `12px ${ui}`, '#d5e9e0', 'right')
+    write(report.title, titleLeft, topHeight / 2 - 11, `600 19px ${ui}`, '#ffffff', 'left', width - pad - titleLeft)
+    write('Calculated with CalcLines', titleLeft, topHeight / 2 + 12, `12px ${ui}`, '#d5e9e0')
+
+    // Columns
+    fill('--result-tint', answerLeft, topHeight, width - answerLeft, bottom - topHeight)
+    const headY = topHeight + headHeight / 2 + 1
+    write('CALCULATION', pad + numberWidth, headY, `600 10.5px ${ui}`, '--muted')
+    write('RESULT', width - pad + 6, headY, `600 10.5px ${ui}`, '--muted', 'right')
+    fill('--border', 0, topHeight + headHeight - 1, width, 1)
+
+    for (const row of rows) {
+      const total = row.kind === 'total'
+      if (total) {
+        fill('--total-tint', 0, row.top, width, row.height)
+        fill('--accent', 0, row.top, width, 1.5)
+      } else if (row.kind !== 'nothing') {
+        fill('--border', pad, row.top + row.height - 1, width - pad, 1)
+      }
+      let y = row.top
+      row.left.forEach((r, index) => {
+        if (r.hinted) y += hintHeight
+        const middle = y + rowHeight / 2
+        if (index === 0 && row.kind !== 'nothing') write(String(row.number), pad + 14, middle, `11px ${mono}`, '--muted', 'right')
+        for (const item of r.items) {
+          write(item.text, pad + numberWidth + item.x, middle, font(item), item.color)
+          if (item.hint) write(item.hint, pad + numberWidth + item.x, middle - 14, font({hint: true}), '--accent')
+        }
+        y += rowHeight
+      })
+      // The answer sits on the last row of its expression.
+      const answerTop = row.top + row.height - row.right.length * rowHeight
+      row.right.forEach((r, index) => {
+        const middle = answerTop + rowHeight * (index + 0.5)
+        for (const item of r.items) write(item.text, width - pad + 6 - r.width + item.x, middle, font(item), item.color)
+        if (index === 0 && r.items.length && row.kind !== 'error') write('=', answerLeft + inner - 4, middle, `15px ${mono}`, '--accent')
+      })
+    }
+
+    fill('--accent', 0, bottom, width, 1.5)
+    const note = [REPORT_NOTE, report.rates].filter(Boolean).join(' · ')
+    write(note, pad, bottom + footHeight / 2, `11.5px ${ui}`, '--muted', 'left', width - pad * 2)
 
     return new Promise((resolve, reject) => {
       canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Could not draw the image.')), 'image/png')
@@ -1534,7 +1678,7 @@
 
   function formatRatesDate() {
     const [year, month, day] = ratesDate.split('-')
-    return formatSelect.value === 'comma-decimal' ? `${day}/${month}/${year}` : `${month}/${day}/${year}`
+    return formatDay(year, month, day)
   }
 
   function useRates(date, perUsd) {

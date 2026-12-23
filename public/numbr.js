@@ -4205,11 +4205,13 @@ var NumbrBundle = (() => {
         } else {
           const { normalized, map } = normalizeLine(expression2, format);
           const [node, parseWarnings] = parse(lex2(normalized, knownVars));
-          const result = node.evaluate(createContext({ rates: rates2, answers, line: lineIndex, vars, aggregateLines }));
+          const context = createContext({ rates: rates2, answers, line: lineIndex, vars, aggregateLines });
+          const result = node.evaluate(context);
           if (node instanceof Assignment) {
             knownVars.push(tokenToVariableName(node.variable));
           }
           outcome = { result, markup: node.highlight(), warnings: parseWarnings, isAggregate: node instanceof Aggregate };
+          if (node instanceof Aggregate) outcome.combined = node.collect(context).length;
           highlight = mapSegmentsToOriginal(buildHighlightSegments(normalized, outcome.markup), map, expression2.length);
           warnings = mapWarningsToOriginal(parseWarnings, map, expression2.length);
           const assigned = node instanceof Assignment ? tokenToVariableName(node.variable) : void 0;
@@ -4221,7 +4223,9 @@ var NumbrBundle = (() => {
         const kind = outcome.isAggregate ? "total" : formatted.kind;
         const comment = commentSegment(expression2);
         if (comment) highlight.push(comment);
-        return line(expression2, formatted.text, formatted.raw, kind, warnings, highlight);
+        const evaluated = line(expression2, formatted.text, formatted.raw, kind, warnings, highlight);
+        if (outcome.combined != void 0) evaluated.combined = outcome.combined;
+        return evaluated;
       } catch (error) {
         const message = error instanceof Error ? error.message : "Unknown error";
         answers.push(new Nothing());
