@@ -438,16 +438,18 @@
     }
   }
 
+  // is.gd only allows browser calls in JSON. da.gd is second because it shows a
+  // confirmation page for links created recently.
   const SHORTENERS = [
-    ['https://is.gd/create.php?format=simple&url=', /^https:\/\/is\.gd\/\w+$/],
-    ['https://da.gd/s?url=', /^https:\/\/da\.gd\/\w+$/],
+    ['https://is.gd/create.php?format=json&url=', /https:\/\/is\.gd\/\w+/],
+    ['https://da.gd/s?url=', /https:\/\/da\.gd\/\w+/],
   ]
 
   async function shorten(url) {
     for (const [endpoint, valid] of SHORTENERS) {
       try {
-        const short = (await fetchWithTimeout(endpoint + encodeURIComponent(url), 8000)).trim()
-        if (valid.test(short)) return short
+        const match = valid.exec(await fetchWithTimeout(endpoint + encodeURIComponent(url), 8000))
+        if (match) return match[0]
       } catch (e) {
         console.warn('Shortener failed', endpoint, e)
       }
