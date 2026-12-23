@@ -11,6 +11,16 @@
   const formatSelect = document.getElementById('number-format')
   const themeButton = document.getElementById('theme')
   const shareButton = document.getElementById('share')
+  const shareOptions = document.getElementById('share-options')
+  const shareResult = document.getElementById('share-result')
+  const shareUrl = document.getElementById('share-url')
+  const shareSend = document.getElementById('share-send')
+  const exportButton = document.getElementById('export')
+  const exportOptions = document.getElementById('export-options')
+  const printSheet = document.getElementById('print-sheet')
+  const suggestions = document.getElementById('suggestions')
+  const installButton = document.getElementById('install')
+  const ratesInfo = document.getElementById('rates-info')
   const helpButton = document.getElementById('help')
   const helpDialog = document.getElementById('help-dialog')
   const helpClose = document.getElementById('help-close')
@@ -30,6 +40,7 @@
     format: 'numbr-format',
     theme: 'numbr-theme',
     resultWidth: 'numbr-result-width',
+    rates: 'numbr-rates',
     doc: (mode) => `numbr-document-${mode}`,
     legacyDoc: 'numbr-document',
   }
@@ -56,6 +67,11 @@
       'avg',
       'max',
       'sqrt(line17) + line15',
+      '',
+      '# Conversions',
+      '$100 in brl',
+      '5 km in miles',
+      '180 C in F',
     ].join('\n'),
     datetime: [
       '# Meeting',
@@ -70,6 +86,7 @@
       'today - 1988-10-20',
       'prev in years',
       'next friday',
+      'today + 10 business days',
       '3 weeks ago',
       '',
       '# Work day',
@@ -198,13 +215,15 @@
     const hlLines = highlight.children
     const gutterRows = gutter.children
     const resultRows = results.children
+    // Measure everything first: alternating reads and writes makes the browser
+    // lay the page out again for every line.
+    const heights = Array.from(hlLines, (row) => row.getBoundingClientRect().height)
     let total = 0
-    for (let i = 0; i < hlLines.length; i++) {
-      const h = hlLines[i].getBoundingClientRect().height
+    heights.forEach((h, i) => {
       total += h
       if (gutterRows[i]) gutterRows[i].style.height = `${h}px`
       if (resultRows[i]) resultRows[i].style.height = `${h}px`
-    }
+    })
     // A minimum, not a height: the editor still stretches to fill the workspace.
     highlight.parentElement.style.minHeight = `${total}px`
   }
@@ -275,7 +294,7 @@
       const errors = lastLines.filter(l => l.kind === 'error').length
       status.textContent = errors > 0
         ? `${errors} line${errors === 1 ? '' : 's'} with errors.`
-        : 'Ready.'
+        : currentMode() === 'numbers' && ratesDate ? `Exchange rates: ${formatRatesDate()}` : 'Ready.'
       render(text, lastLines)
       updateDock()
     } catch (error) {
@@ -336,7 +355,9 @@
   function applyTheme(theme) {
     const effective = theme === 'auto' ? systemTheme() : theme
     document.documentElement.dataset.theme = effective
-    themeButton.textContent = theme === 'auto' ? '◐ Auto' : effective === 'dark' ? '☾ Dark' : '☀ Light'
+    const [icon, label] = theme === 'auto' ? ['◐', 'Auto'] : effective === 'dark' ? ['☾', 'Dark'] : ['☀', 'Light']
+    themeButton.innerHTML = `${icon}<span class="wide"> ${label}</span>`
+    themeButton.setAttribute('aria-label', `Theme: ${theme}`)
     themeButton.title = 'Theme: ' + theme + ' (click to change)'
     write(STORAGE.theme, theme)
     if (themeMeta) themeMeta.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()
@@ -356,21 +377,82 @@
 
   // --- Sharing ----------------------------------------------------------------
 
-  function encodeShare() {
-    const payload = JSON.stringify({m: currentMode(), f: formatSelect.value, t: input.value})
-    const bytes = new TextEncoder().encode(payload)
+  // `#d=` holds plain JSON and `#z=` the same JSON compressed.
+
+  function toBase64Url(bytes) {
     let binary = ''
     bytes.forEach(b => { binary += String.fromCharCode(b) })
     return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
   }
 
-  function decodeShare(encoded) {
+  function fromBase64Url(encoded) {
     let base64 = encoded.replace(/-/g, '+').replace(/_/g, '/')
     while (base64.length % 4) base64 += '='
-    const binary = atob(base64)
-    const bytes = new Uint8Array(binary.length)
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+    return Uint8Array.from(atob(base64), (ch) => ch.charCodeAt(0))
+  }
+
+  const MAX_SHARED_BYTES = 5e6
+
+  async function pipeBytes(bytes, transform) {
+    const reader = new Blob([bytes]).stream().pipeThrough(transform).getReader()
+    const chunks = []
+    let size = 0
+    for (;;) {
+      const {done, value} = await reader.read()
+      if (done) break
+      size += value.length
+      if (size > MAX_SHARED_BYTES) throw new Error('The shared document is too large.')
+      chunks.push(value)
+    }
+    return new Uint8Array(await new Blob(chunks).arrayBuffer())
+  }
+
+  async function shareLink() {
+    const payload = JSON.stringify({m: currentMode(), f: formatSelect.value, t: input.value})
+    const bytes = new TextEncoder().encode(payload)
+    let hash = `d=${toBase64Url(bytes)}`
+    try {
+      const packed = `z=${toBase64Url(await pipeBytes(bytes, new CompressionStream('deflate-raw')))}`
+      if (packed.length < hash.length) hash = packed
+    } catch (e) {
+      // No compression in this browser: the longer link works everywhere.
+    }
+    return `${location.origin}${location.pathname}#${hash}`
+  }
+
+  async function decodeShare(kind, encoded) {
+    let bytes = fromBase64Url(encoded)
+    if (kind === 'z') bytes = await pipeBytes(bytes, new DecompressionStream('deflate-raw'))
     return JSON.parse(new TextDecoder().decode(bytes))
+  }
+
+  async function fetchWithTimeout(url, ms) {
+    const abort = new AbortController()
+    const timer = setTimeout(() => abort.abort(), ms)
+    try {
+      const response = await fetch(url, {signal: abort.signal, referrerPolicy: 'no-referrer'})
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      return await response.text()
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+
+  const SHORTENERS = [
+    ['https://is.gd/create.php?format=simple&url=', /^https:\/\/is\.gd\/\w+$/],
+    ['https://da.gd/s?url=', /^https:\/\/da\.gd\/\w+$/],
+  ]
+
+  async function shorten(url) {
+    for (const [endpoint, valid] of SHORTENERS) {
+      try {
+        const short = (await fetchWithTimeout(endpoint + encodeURIComponent(url), 8000)).trim()
+        if (valid.test(short)) return short
+      } catch (e) {
+        console.warn('Shortener failed', endpoint, e)
+      }
+    }
+    return null
   }
 
   async function copyText(text) {
@@ -391,12 +473,317 @@
     }
   }
 
-  shareButton.addEventListener('click', async () => {
-    const url = `${location.origin}${location.pathname}#d=${encodeShare()}`
-    const ok = await copyText(url)
-    status.dataset.state = 'idle'
-    status.textContent = ok ? 'Share link copied to clipboard.' : 'Could not copy. Link: ' + url
-    flash(ok ? 'Share link copied' : 'Could not copy the link')
+  /**
+   * Copies text that is still being produced. Safari only allows it when the
+   * clipboard is asked for during the click, with a promise for the content.
+   */
+  async function copyPending(promise) {
+    try {
+      const blob = promise.then((text) => {
+        if (!text) throw new Error('Nothing to copy.')
+        return new Blob([text], {type: 'text/plain'})
+      })
+      blob.catch(() => {})
+      await navigator.clipboard.write([new ClipboardItem({'text/plain': blob})])
+      return true
+    } catch (e) {
+      const text = await promise
+      return text ? copyText(text) : false
+    }
+  }
+
+  // --- Menus --------------------------------------------------------------------
+
+  function setMenu(button, open) {
+    const options = document.getElementById(button.getAttribute('aria-controls'))
+    options.hidden = !open
+    button.setAttribute('aria-expanded', String(open))
+    if (!open) return
+    // The toolbar wraps on narrow windows: keep the menu inside the screen.
+    options.style.transform = ''
+    const {left} = options.getBoundingClientRect()
+    if (left < 8) options.style.transform = `translateX(${8 - left}px)`
+  }
+
+  for (const button of [shareButton, exportButton]) {
+    const menu = button.parentElement
+    button.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') !== 'true'
+      if (button === shareButton && open) shareResult.hidden = true
+      setMenu(button, open)
+    })
+    document.addEventListener('pointerdown', (event) => {
+      if (!menu.contains(event.target)) setMenu(button, false)
+    })
+    menu.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || button.getAttribute('aria-expanded') !== 'true') return
+      setMenu(button, false)
+      button.focus()
+    })
+    menu.addEventListener('focusout', (event) => {
+      if (event.relatedTarget && !menu.contains(event.relatedTarget)) setMenu(button, false)
+    })
+  }
+
+  shareOptions.addEventListener('click', async (event) => {
+    const button = event.target.closest('button[data-share]')
+    if (!button) return
+    const short = button.dataset.share === 'short'
+    if (short && location.protocol !== 'https:') return flash('Short links only work on the published site')
+    if (short) flash('Creating a short link…')
+    button.disabled = true
+    const pending = short ? shareLink().then(shorten) : shareLink()
+    const ok = await copyPending(pending)
+    const url = await pending
+    button.disabled = false
+    if (!url) return flash('Could not create a short link. Try “Copy link”.')
+    shareUrl.value = url
+    shareSend.hidden = !navigator.share
+    shareResult.hidden = false
+    flash(ok ? (short ? 'Short link copied' : 'Link copied') : 'Copy the link from the menu')
+  })
+
+  shareUrl.addEventListener('focus', () => shareUrl.select())
+
+  shareSend.addEventListener('click', () => {
+    navigator.share({title: exportTitle(lastLines), url: shareUrl.value}).catch(() => {})
+  })
+
+  // --- Export -------------------------------------------------------------------
+
+  /** Freshly evaluated lines, without the blank ones at the end. */
+  function exportLines() {
+    clearTimeout(debounceHandle)
+    evaluateNow(input.value)
+    let end = lastLines.length
+    while (end > 0 && lastLines[end - 1].expression.trim() === '') end--
+    return lastLines.slice(0, end)
+  }
+
+  /** Headers and notes repeat their own text as the result; it is left out. */
+  function exportAnswer(line) {
+    return line.kind === 'header' || line.kind === 'description' ? '' : line.result
+  }
+
+  /** The first header names the exported file. */
+  function exportTitle(lines) {
+    const header = lines.find((line) => line.kind === 'header' && line.result.trim() !== '')
+    return header ? header.result.trim() : 'CalcLines'
+  }
+
+  function renderPrintSheet(lines) {
+    // Line numbers only matter on paper when something refers to them.
+    const numbered = lines.some((line) => line.highlight.some((segment) =>
+      segment.tag === 'reference' && /^line/i.test(line.expression.slice(segment.start, segment.end))))
+    const rows = lines.map((line, index) => {
+      const number = numbered ? `<td class="print-number">${index + 1}</td>` : ''
+      const kind = ['header', 'description', 'total', 'comment'].includes(line.kind) ? line.kind : undefined
+      const text = line.kind === 'header' ? line.result : line.expression
+      const segments = line.kind === 'header' ? [] : line.highlight
+      return `<tr class="print-${line.kind}">${number}<td>${buildLineHtml(text, segments, kind, index)}</td>`
+        + `<td class="print-answer"><span class="row-value ${line.kind}">${escapeHtml(exportAnswer(line))}</span></td></tr>`
+    })
+    printSheet.innerHTML = `<table><tbody>${rows.join('')}</tbody></table>`
+  }
+
+  // Hooked to the print events so that the browser's own Ctrl/⌘+P works too.
+  const pageTitle = document.title
+  window.addEventListener('beforeprint', () => {
+    const lines = exportLines()
+    renderPrintSheet(lines)
+    document.title = exportTitle(lines) // the suggested PDF file name
+  })
+  window.addEventListener('afterprint', () => {
+    document.title = pageTitle
+  })
+
+  async function copyDocument(lines) {
+    const text = lines.map((line) => {
+      const answer = exportAnswer(line)
+      return answer ? `${line.expression.trimEnd()} → ${answer}` : line.expression.trimEnd()
+    }).join('\n')
+    const html = '<table>' + lines.map((line) => {
+      const bold = line.kind === 'header' || line.kind === 'total' ? 'font-weight:bold;' : ''
+      const expression = line.kind === 'header' ? line.result : line.expression
+      // mso-number-format keeps Excel from reading the expression as a formula.
+      return `<tr><td style="${bold}mso-number-format:'\\@'">${escapeHtml(expression)}</td>`
+        + `<td style="${bold}text-align:right">${escapeHtml(exportAnswer(line))}</td></tr>`
+    }).join('') + '</table>'
+    try {
+      await navigator.clipboard.write([new ClipboardItem({
+        'text/plain': new Blob([text], {type: 'text/plain'}),
+        'text/html': new Blob([html], {type: 'text/html'}),
+      })])
+      return true
+    } catch (e) {
+      return copyText(text)
+    }
+  }
+
+  function buildCsv(lines) {
+    // Spreadsheets in 1.234,56 locales expect `;` between cells and a decimal comma.
+    const comma = formatSelect.value === 'comma-decimal'
+    const cell = (value) => /[",;\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value
+    const rows = lines.map((line, index) => {
+      // A leading apostrophe keeps spreadsheets from running the note as a formula.
+      const expression = line.expression.replace(/^(?=\s*[=+\-@])/, "'")
+      const raw = line.kind === 'error' ? '' : line.raw
+      const isNumber = /^-?\d+(\.\d+)?(e[+-]?\d+)?%?$/i.test(raw)
+      return [String(index + 1), expression, exportAnswer(line), comma && isNumber ? raw.replace('.', ',') : raw]
+    })
+    // The BOM is how Excel recognises UTF-8.
+    return '\uFEFF' + [['Line', 'Expression', 'Result', 'Value'], ...rows]
+      .map((row) => row.map(cell).join(comma ? ';' : ',')).join('\r\n') + '\r\n'
+  }
+
+  function download(name, content, type) {
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(new Blob([content], {type}))
+    link.download = name
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000)
+  }
+
+  /** Splits a line in pieces of the given width, breaking at spaces when possible. */
+  function wrapText(ctx, text, width) {
+    const rows = []
+    let start = 0
+    while (start < text.length) {
+      let end = start
+      let space = -1
+      while (end < text.length) {
+        const next = end + (text.codePointAt(end) > 0xffff ? 2 : 1)
+        if (end > start && ctx.measureText(text.slice(start, next)).width > width) break
+        if (/\s/.test(text[end])) space = next
+        end = next
+      }
+      if (end < text.length && space > start) end = space
+      rows.push([start, end])
+      start = end
+    }
+    return rows.length ? rows : [[0, 0]]
+  }
+
+  /** Draws the document as a picture, always with the light palette. */
+  function renderImage(lines) {
+    const palette = getComputedStyle(printSheet)
+    const color = (name) => palette.getPropertyValue(name).trim()
+    const tokenColor = (tag) => color(`--c-${tag}`) || color('--text')
+    const family = getComputedStyle(document.body).fontFamily
+    const font = (bold, italic) => `${italic ? 'italic ' : ''}${bold ? '600 ' : ''}15px ${family}`
+    const pad = 28, gap = 32, rowHeight = 25
+
+    const canvas = document.createElement('canvas')
+    const ctx = canvas.getContext('2d')
+    ctx.font = font(true)
+
+    const rows = lines.map((line) => {
+      const header = line.kind === 'header'
+      return {line, text: header ? line.result : line.expression.trimEnd(), answer: exportAnswer(line)}
+    })
+    const widest = (key, max) => Math.min(max, Math.ceil(Math.max(0, ...rows.map((row) => ctx.measureText(row[key]).width))))
+    const textWidth = Math.max(180, widest('text', 460))
+    const answerWidth = widest('answer', 300)
+    const width = pad * 2 + textWidth + (answerWidth ? gap + answerWidth : 0)
+
+    let height = pad
+    for (const row of rows) {
+      row.textRows = wrapText(ctx, row.text, textWidth)
+      row.answerRows = wrapText(ctx, row.answer, answerWidth)
+      row.top = height
+      height += rowHeight * Math.max(row.textRows.length, row.answerRows.length)
+    }
+    height += pad
+
+    // Phones refuse very large canvases: long documents get fewer pixels, down to
+    // the point where the text would be hard to read.
+    const scale = Math.min(2, 16000 / height, Math.sqrt(16e6 / (width * height)))
+    if (scale < 1) return Promise.reject(new Error('Too long for an image. Export it as PDF instead.'))
+    canvas.width = Math.floor(width * scale)
+    canvas.height = Math.floor(height * scale)
+    ctx.scale(scale, scale)
+    ctx.fillStyle = color('--panel')
+    ctx.fillRect(0, 0, width, height)
+    ctx.textBaseline = 'middle'
+
+    for (const {line, text, answer, textRows, answerRows, top} of rows) {
+      const kind = line.kind
+      const strong = kind === 'header' || kind === 'total'
+      const italic = kind === 'description' || kind === 'comment'
+      const base = strong || italic ? tokenColor(kind) : color('--text')
+      const segments = kind === 'header' ? [] : line.highlight.slice().sort((a, b) => a.start - b.start)
+
+      textRows.forEach(([start, end], index) => {
+        const y = top + rowHeight * (index + 0.5)
+        let x = pad
+        const draw = (from, to, fill) => {
+          if (to <= from) return
+          const piece = text.slice(from, to)
+          ctx.font = font(strong, italic)
+          ctx.fillStyle = fill
+          ctx.fillText(piece, x, y)
+          x += ctx.measureText(piece).width
+        }
+        let at = start
+        for (const segment of segments) {
+          const from = Math.max(at, segment.start)
+          const to = Math.min(end, segment.end)
+          if (to <= from) continue
+          draw(at, from, base)
+          draw(from, to, kind === 'total' ? base : tokenColor(segment.tag))
+          at = to
+        }
+        draw(at, end, base)
+      })
+
+      ctx.font = font(strong)
+      ctx.fillStyle = kind === 'error' ? color('--c-error') : strong ? base : color('--text')
+      ctx.textAlign = 'right'
+      answerRows.forEach(([start, end], index) => {
+        ctx.fillText(answer.slice(start, end).trim(), width - pad, top + rowHeight * (index + 0.5))
+      })
+      ctx.textAlign = 'left'
+    }
+
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Could not draw the image.')), 'image/png')
+    })
+  }
+
+  /** On touch devices the picture goes straight to the share sheet. */
+  async function exportImage(lines, name) {
+    const blob = await renderImage(lines)
+    const file = new File([blob], `${name}.png`, {type: 'image/png'})
+    const touch = window.matchMedia('(pointer: coarse)').matches
+    if (touch && navigator.canShare && navigator.canShare({files: [file]})) {
+      try {
+        await navigator.share({files: [file]})
+        return
+      } catch (e) {
+        if (e.name === 'AbortError') return
+      }
+    }
+    download(file.name, blob, 'image/png')
+  }
+
+  exportOptions.addEventListener('click', async (event) => {
+    const button = event.target.closest('button[data-export]')
+    if (!button) return
+    setMenu(exportButton, false)
+    const lines = exportLines()
+    if (lines.length === 0) return flash('Nothing to export yet')
+    const name = exportTitle(lines).replace(/[\\/:*?"<>|\x00-\x1f]+/g, '-').slice(0, 80)
+    if (button.dataset.export === 'pdf') {
+      window.print()
+    } else if (button.dataset.export === 'png') {
+      exportImage(lines, name).catch((e) => flash(e.message))
+    } else if (button.dataset.export === 'copy') {
+      flash(await copyDocument(lines) ? 'Document copied with its answers' : 'Could not copy the document')
+    } else {
+      download(`${name}.csv`, buildCsv(lines), 'text/csv;charset=utf-8')
+    }
   })
 
   // --- New pad ------------------------------------------------------------------
@@ -410,15 +797,21 @@
     flash('New pad · undo restores the previous one')
   })
 
-  function importFromHash() {
-    const match = /[#&]d=([A-Za-z0-9_-]+)/.exec(location.hash)
+  /** What was in the editor before a shared link replaced it. */
+  let replacedDocument = null
+
+  async function importFromHash() {
+    const match = /[#&]([dz])=([A-Za-z0-9_-]+)/.exec(location.hash)
     if (!match) return false
     try {
-      const data = decodeShare(match[1])
+      const data = await decodeShare(match[1], match[2])
       if (data.f && formatSelect.querySelector(`option[value="${data.f}"]`)) formatSelect.value = data.f
       const mode = data.m === 'datetime' ? 'datetime' : 'numbers'
       modeSelect.value = mode
-      input.value = typeof data.t === 'string' ? data.t : ''
+      const text = typeof data.t === 'string' ? data.t : ''
+      const own = read(STORAGE.doc(mode))
+      if (own && own.trim() !== '' && own !== text) replacedDocument = own
+      input.value = text
       write(STORAGE.format, formatSelect.value)
       write(STORAGE.mode, mode)
       persistDocument()
@@ -426,6 +819,7 @@
       return true
     } catch (e) {
       console.warn('Invalid share link', e)
+      flash('This link could not be opened')
       return false
     }
   }
@@ -777,6 +1171,199 @@
     input.dispatchEvent(new Event('input'))
   }
 
+  // --- Suggestions --------------------------------------------------------------
+
+  const WORDS = {
+    numbers: [
+      ['prev', 'the answer above'],
+      ['sum', 'sum of the lines above'], ['total', 'sum of the lines above'],
+      ['avg', 'average of the lines above'], ['median', 'middle value of the lines above'],
+      ['count', 'how many values above'], ['min', 'smallest value above'], ['max', 'largest value above'],
+      ['sqrt(', 'square root'], ['abs(', 'without the sign'], ['round(', 'nearest integer'],
+      ['floor(', 'round down'], ['ceil(', 'round up'], ['trunc(', 'drop the decimals'],
+      ['pi', '3.14159…'],
+    ],
+    datetime: [
+      ['prev', 'the answer above'],
+      ['today', 'current date'], ['tomorrow', 'the day after today'], ['yesterday', 'the day before today'],
+      ['now', 'current date and time'], ['noon', '12:00'], ['midnight', '00:00'],
+      ['next', 'next friday, next month'], ['last', 'last monday, last year'],
+      ...['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map((day) => [day, 'next one, or today']),
+      ['ago', '3 days ago'],
+    ],
+  }
+  const DATE_UNITS = ['seconds', 'minutes', 'hours', 'days', 'business days', 'weeks', 'months', 'years'].map((unit) => [unit, 'duration'])
+  const MAX_SUGGESTIONS = 6
+
+  let suggested = []      // [{text, detail, from}]
+  let suggestedIndex = -1 // -1 until the arrows are used
+
+  /** Variables assigned above the given line, with their values. */
+  function variablesAbove(line) {
+    const found = new Map()
+    const lines = input.value.split('\n')
+    for (let i = 0; i < line; i++) {
+      const match = /^(?:[^:]*:)?\s*(\p{L}[_ \p{L}\p{N}]*?)\s*=/u.exec(lines[i])
+      if (!match || /^\s*(#|:|\/\/)/.test(lines[i])) continue
+      const info = lastLines[i] && lastLines[i].expression === lines[i] ? lastLines[i] : null
+      if (info && info.kind === 'error') continue
+      found.set(match[1].toLowerCase(), [match[1], (info && info.result) || 'variable'])
+    }
+    return [...found.values()]
+  }
+
+  function findSuggestions() {
+    const caret = input.selectionStart
+    if (caret !== input.selectionEnd) return []
+    const text = input.value
+    const lineStart = text.lastIndexOf('\n', caret - 1) + 1
+    const before = text.slice(lineStart, caret)
+    if (/^\s*[#:]/.test(before) || before.includes('//')) return []
+    if (/[\p{L}\p{N}_]/u.test(text[caret] || '')) return []
+
+    const runtime = getRuntime()
+    const mode = currentMode()
+    const variables = variablesAbove(countLines(text.slice(0, lineStart)))
+    const list = []
+    const seen = new Set()
+
+    // Names may have spaces: try every word start, the longest text first.
+    const starts = [...before.matchAll(/(?<![\p{L}\p{N}_])\p{L}/gu)].map((match) => match.index)
+    if (starts.length === 0) return []
+    const last = starts[starts.length - 1]
+    if (!/^[\p{L}\p{N}_]+$/u.test(before.slice(last))) {
+      if (/\s$/.test(before)) return []
+    }
+
+    const add = (items, start, minimum) => {
+      const prefix = before.slice(start).toLowerCase()
+      if (prefix.length < minimum) return
+      for (const [name, detail] of items) {
+        const lower = name.toLowerCase()
+        if (!lower.startsWith(prefix) || seen.has(lower)) continue
+        // Already complete: nothing to offer, and nothing longer to push either.
+        if (lower === prefix) return list.splice(0, list.length, null)
+        seen.add(lower)
+        list.push({text: name, detail, from: lineStart + start})
+      }
+    }
+
+    for (const start of starts) add(variables, start, 2)
+    const lead = before.slice(0, last)
+    const converting = /(^|\s)(in|to)\s+$/i.test(lead)
+    if (converting || /\d\s*$/.test(lead)) {
+      const minimum = converting ? 1 : 2
+      add(mode === 'datetime' ? DATE_UNITS : runtime ? runtime.units : [], last, minimum)
+      if (mode === 'numbers' && runtime) add(runtime.currencies(), last, minimum)
+    }
+    if (!converting) add(WORDS[mode], last, 2)
+    return list.includes(null) ? [] : list.slice(0, MAX_SUGGESTIONS)
+  }
+
+  /** Where a position of the active line is on the screen, measured on the highlighted copy. */
+  function positionRect(position) {
+    const lineStart = input.value.lastIndexOf('\n', position - 1) + 1
+    const row = highlight.children[countLines(input.value.slice(0, lineStart))]
+    if (!row) return null
+    let column = position - lineStart
+    const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (column < node.length) {
+        const range = document.createRange()
+        range.setStart(node, column)
+        range.setEnd(node, column + 1)
+        return range.getBoundingClientRect()
+      }
+      column -= node.length
+    }
+    return row.getBoundingClientRect()
+  }
+
+  function hideSuggestions() {
+    if (suggestions.hidden) return
+    suggested = []
+    suggestedIndex = -1
+    suggestions.hidden = true
+    input.removeAttribute('aria-activedescendant')
+  }
+
+  function renderSuggestions() {
+    suggestions.innerHTML = suggested.map((item, index) =>
+      `<div class="suggestion" role="option" id="suggestion-${index}" data-index="${index}" aria-selected="${index === suggestedIndex}">`
+      + `<span>${escapeHtml(item.text.replace('(', '()'))}</span><small>${escapeHtml(item.detail)}</small></div>`).join('')
+      + '<div class="suggestion-hint"><kbd>Tab</kbd> to accept</div>'
+    if (suggestedIndex >= 0) input.setAttribute('aria-activedescendant', `suggestion-${suggestedIndex}`)
+  }
+
+  function showSuggestions() {
+    suggested = findSuggestions()
+    suggestedIndex = -1
+    if (suggested.length === 0) {
+      suggestions.hidden = true
+      return
+    }
+    renderSuggestions()
+    suggestions.hidden = false
+    const rect = positionRect(suggested[0].from)
+    if (!rect) return hideSuggestions()
+    const box = suggestions.getBoundingClientRect()
+    const bottom = workspace.getBoundingClientRect().bottom
+    const below = rect.bottom + 4
+    const top = below + box.height > bottom && rect.top - box.height - 4 > 0 ? rect.top - box.height - 4 : below
+    suggestions.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - box.width - 8))}px`
+    suggestions.style.top = `${top}px`
+  }
+
+  function acceptSuggestion(index) {
+    const item = suggested[index]
+    if (!item) return
+    const end = input.selectionStart
+    hideSuggestions()
+    insertText(item.text, item.from, end)
+  }
+
+  input.addEventListener('input', (event) => {
+    // Only typing asks for suggestions, not pasting, undoing or inserting from the dock.
+    const typed = ['insertText', 'insertCompositionText', 'deleteContentBackward'].includes(event.inputType)
+    if (typed) showSuggestions()
+    else hideSuggestions()
+  })
+
+  // Runs before the editor's own shortcuts.
+  input.addEventListener('keydown', (event) => {
+    if (suggestions.hidden || event.isComposing) return
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      const step = event.key === 'ArrowDown' ? 1 : -1
+      suggestedIndex = suggestedIndex < 0
+        ? (step > 0 ? 0 : suggested.length - 1)
+        : (suggestedIndex + step + suggested.length) % suggested.length
+      renderSuggestions()
+    } else if (event.key === 'Tab') {
+      acceptSuggestion(Math.max(suggestedIndex, 0))
+    } else if (event.key === 'Enter' && suggestedIndex >= 0) {
+      // Enter is a new line unless a suggestion was picked with the arrows.
+      acceptSuggestion(suggestedIndex)
+    } else if (event.key === 'Escape') {
+      hideSuggestions()
+    } else {
+      if (['ArrowLeft', 'ArrowRight', 'Home', 'End', 'Enter'].includes(event.key)) hideSuggestions()
+      return
+    }
+    event.preventDefault()
+    event.stopImmediatePropagation()
+  }, true)
+
+  suggestions.addEventListener('mousedown', (event) => event.preventDefault())
+  suggestions.addEventListener('click', (event) => {
+    const item = event.target.closest('.suggestion')
+    if (item) acceptSuggestion(Number(item.dataset.index))
+  })
+  input.addEventListener('blur', hideSuggestions)
+  input.addEventListener('mousedown', hideSuggestions)
+  workspace.addEventListener('scroll', hideSuggestions)
+  window.addEventListener('resize', hideSuggestions)
+
   for (const eventName of ['click', 'keyup', 'focus', 'select']) {
     input.addEventListener(eventName, () => updateActiveLine())
   }
@@ -895,8 +1482,9 @@
   // --- Help -------------------------------------------------------------------
 
   function toggleHelp() {
-    if (helpDialog.open) helpDialog.close()
-    else helpDialog.showModal()
+    if (helpDialog.open) return helpDialog.close()
+    ratesInfo.textContent = ratesDate ? `Current rates: ${formatRatesDate()}.` : ''
+    helpDialog.showModal()
   }
 
   helpButton.addEventListener('click', toggleHelp)
@@ -929,6 +1517,89 @@
       switchMode(currentMode() === 'numbers' ? 'datetime' : 'numbers')
     }
     if (event.key === 'Escape' && helpDialog.open) helpDialog.close()
+  })
+
+  // --- Exchange rates -----------------------------------------------------------
+  // Quotes per US dollar, refreshed at most twice a day and kept for offline use.
+
+  const RATES_URLS = [
+    'https://latest.currency-api.pages.dev/v1/currencies/usd.min.json',
+    'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.min.json',
+  ]
+  const RATES_MAX_AGE = 12 * 60 * 60 * 1000
+  let ratesDate = ''
+  let ratesFetched = 0
+
+  function formatRatesDate() {
+    const [year, month, day] = ratesDate.split('-')
+    return formatSelect.value === 'comma-decimal' ? `${day}/${month}/${year}` : `${month}/${day}/${year}`
+  }
+
+  function useRates(date, perUsd) {
+    ratesDate = date
+    if (perUsd) getRuntime().setRates(perUsd)
+  }
+
+  function loadStoredRates() {
+    useRates(getRuntime().defaultRatesDate)
+    try {
+      const stored = JSON.parse(read(STORAGE.rates) || 'null')
+      // A newer version of the app may bundle fresher rates than the stored ones.
+      if (!stored || !(stored.date >= ratesDate) || !(stored.perUsd.EUR > 0)) return
+      ratesFetched = stored.fetched
+      useRates(stored.date, stored.perUsd)
+    } catch (e) {
+      // Unreadable: keep the bundled rates.
+    }
+  }
+
+  async function refreshRates() {
+    const age = Date.now() - ratesFetched
+    if (navigator.onLine === false || (age >= 0 && age < RATES_MAX_AGE)) return
+    for (const url of RATES_URLS) {
+      try {
+        const {date, usd} = JSON.parse(await fetchWithTimeout(url, 10000))
+        const perUsd = {}
+        for (const [code, value] of Object.entries(usd)) {
+          const upper = code.toUpperCase()
+          if (value > 0 && getRuntime().isCurrency(upper)) perUsd[upper] = value
+        }
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !(perUsd.EUR > 0)) throw new Error('Unexpected response.')
+        ratesFetched = Date.now()
+        if (date < ratesDate) return
+        useRates(date, perUsd)
+        write(STORAGE.rates, JSON.stringify({date, fetched: ratesFetched, perUsd}))
+        evaluateNow(input.value)
+        return
+      } catch (e) {
+        console.warn('Could not update the exchange rates', url, e)
+      }
+    }
+  }
+
+  window.addEventListener('online', refreshRates)
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && getRuntime()) refreshRates()
+  })
+
+  // --- Installable app ------------------------------------------------------------
+
+  if ('serviceWorker' in navigator && document.documentElement.dataset.build !== 'dev' && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('No offline support', e))
+  }
+
+  let installPrompt = null
+  window.addEventListener('beforeinstallprompt', (event) => {
+    installPrompt = event
+    installButton.hidden = false
+  })
+  window.addEventListener('appinstalled', () => { installButton.hidden = true })
+  installButton.addEventListener('click', async () => {
+    if (!installPrompt) return
+    installPrompt.prompt()
+    await installPrompt.userChoice
+    installPrompt = null
+    installButton.hidden = true
   })
 
   // --- Hot reload (dev server) ------------------------------------------------
@@ -976,18 +1647,27 @@
     formatSelect.value = detectFormat()
   }
 
-  const imported = importFromHash()
-  const initialMode = imported ? modeSelect.value : (read(STORAGE.mode) === 'datetime' ? 'datetime' : 'numbers')
-  previousMode = initialMode
-
   const shortcuts = navigator.platform && /Mac/i.test(navigator.platform) ? '⌘' : 'Ctrl'
   statusRight.innerHTML = `Click a result to copy · <kbd>Alt</kbd>+<kbd>Enter</kbd> <code>prev</code> on next line · <kbd>${shortcuts}</kbd>+<kbd>/</kbd> help · <kbd>${shortcuts}</kbd>+<kbd>⇧</kbd>+<kbd>M</kbd> switch mode`
 
-  function start() {
+  async function start() {
+    loadStoredRates()
+    const imported = await importFromHash()
+    const initialMode = imported ? modeSelect.value : (read(STORAGE.mode) === 'datetime' ? 'datetime' : 'numbers')
+    previousMode = initialMode
     applyMode(initialMode, imported)
+    if (replacedDocument != null) {
+      undoStack.unshift({value: replacedDocument, start: 0, end: 0})
+      undoIndex = 1
+      updateHistoryButtons()
+      flash('Shared document opened · undo brings yours back')
+    }
+    refreshRates()
     // On touch devices focusing would pop the keyboard over the document.
     if (!window.matchMedia || !window.matchMedia('(pointer: coarse)').matches) input.focus()
     updateActiveLine(true)
+    // The sample is a tour: start it from the top.
+    if (input.value === SAMPLES[initialMode]) workspace.scrollTop = 0
   }
 
   if (getRuntime()) {

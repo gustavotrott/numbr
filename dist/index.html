@@ -1,10 +1,28 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-build="d7809492f78a">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#eef0f4">
-  <title>Numbr Playground</title>
+  <meta name="theme-color" content="#eef3ef">
+  <title>CalcLines</title>
+  <meta name="description" content="Escreva como num bloco de notas e veja o resultado de cada linha: contas, moedas, medidas e datas.">
+  <!-- Link previews (WhatsApp, Slack, …) need absolute addresses. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CalcLines">
+  <meta property="og:title" content="CalcLines · rascunho que faz a conta">
+  <meta property="og:description" content="Escreva como num bloco de notas e veja o resultado de cada linha: contas, moedas, medidas e datas.">
+  <meta property="og:url" content="https://gustavotrott.github.io/numbr/dist/">
+  <meta property="og:image" content="https://gustavotrott.github.io/numbr/dist/icons/og.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="CalcLines">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="alternate icon" href="./icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="CalcLines">
+  <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./styles.css">
   <script src="./numbr.js"></script>
 </head>
@@ -12,7 +30,10 @@
   <main>
     <header class="topbar">
       <div class="brand">
-        <h1>Numbr</h1>
+        <h1>
+          <img src="./icons/icon.svg" alt="" width="30" height="30">
+          <svg class="wordmark" viewBox="0 0 121.9 31" role="img" aria-label="CalcLines"><path d="M9 24.4Q7 24.4 5.4 23.8Q3.9 23.2 2.9 22.1Q1.9 21 1.4 19.5Q0.9 18 0.9 16.3Q0.9 14.5 1.4 12.9Q1.9 11.4 2.9 10.2Q3.9 9.1 5.4 8.4Q6.9 7.8 8.9 7.8Q11.1 7.8 12.6 8.5Q14 9.3 14.8 10.6Q15.6 11.8 15.7 13.4L11.6 14.4Q11.5 13.4 11.2 12.7Q10.8 12 10.2 11.7Q9.5 11.4 8.7 11.4Q8 11.4 7.4 11.7Q6.8 12 6.4 12.6Q6 13.2 5.7 14Q5.5 14.9 5.5 16.1Q5.5 17.7 5.9 18.8Q6.3 19.9 7.1 20.4Q7.9 21 9.1 21Q10.2 21 10.9 20.5Q11.6 20 11.8 19.2Q12.1 18.5 12.1 17.7L16.2 18.3Q16.2 19.5 15.8 20.6Q15.4 21.7 14.5 22.6Q13.6 23.4 12.3 23.9Q10.9 24.4 9 24.4ZM21.8 24.4Q20.6 24.4 19.5 23.9Q18.5 23.5 17.8 22.5Q17.2 21.5 17.2 20Q17.2 18.6 17.8 17.7Q18.3 16.8 19.3 16.3Q20.2 15.8 21.5 15.4Q22.8 15.1 24.4 14.9Q25.6 14.7 26.2 14.5Q26.9 14.3 27.2 14.1Q27.5 13.8 27.5 13.3Q27.5 12.4 26.9 11.9Q26.3 11.3 25.1 11.3Q24.3 11.3 23.6 11.6Q22.9 11.9 22.4 12.5Q21.9 13.1 21.8 14.1L17.7 13.3Q18 11.8 18.6 10.7Q19.3 9.7 20.3 9Q21.3 8.4 22.6 8.1Q23.8 7.8 25.2 7.8Q27.5 7.8 29 8.6Q30.5 9.4 31.3 11Q32 12.6 32 15V17.7Q32 18.7 32 19.8Q32 20.8 32.1 21.9Q32.1 22.9 32.2 24H28.2Q28.1 23.1 28 22.1Q28 21 28 19.9H27.6Q27.3 21.2 26.5 22.2Q25.7 23.2 24.5 23.8Q23.3 24.4 21.8 24.4ZM23.8 21.1Q24.3 21.1 24.9 20.9Q25.5 20.7 26 20.3Q26.6 19.9 27 19.2Q27.4 18.5 27.5 17.7L27.5 15.9L28.2 16Q27.8 16.4 27.2 16.6Q26.5 16.8 25.8 16.9Q25 17.1 24.3 17.2Q23.6 17.3 23 17.6Q22.4 17.8 22.1 18.2Q21.7 18.6 21.7 19.3Q21.7 20.1 22.3 20.6Q22.9 21.1 23.8 21.1ZM34.7 24V2.7H39.2V24ZM49.6 24.4Q47.5 24.4 46 23.8Q44.5 23.2 43.5 22.1Q42.5 21 42 19.5Q41.5 18 41.5 16.3Q41.5 14.5 42 12.9Q42.5 11.4 43.5 10.2Q44.5 9.1 46 8.4Q47.5 7.8 49.5 7.8Q51.6 7.8 53.1 8.5Q54.6 9.3 55.4 10.6Q56.2 11.8 56.2 13.4L52.1 14.4Q52.1 13.4 51.7 12.7Q51.4 12 50.7 11.7Q50.1 11.4 49.3 11.4Q48.5 11.4 47.9 11.7Q47.3 12 46.9 12.6Q46.5 13.2 46.3 14Q46.1 14.9 46.1 16.1Q46.1 17.7 46.5 18.8Q46.9 19.9 47.7 20.4Q48.5 21 49.6 21Q50.8 21 51.5 20.5Q52.1 20 52.4 19.2Q52.7 18.5 52.7 17.7L56.8 18.3Q56.7 19.5 56.3 20.6Q55.9 21.7 55 22.6Q54.2 23.4 52.8 23.9Q51.5 24.4 49.6 24.4ZM58.5 24V2.7H63V24ZM65.9 24V8.2H70.5V24ZM68.2 6.4Q66.9 6.4 66.2 5.8Q65.5 5.2 65.5 4.2Q65.5 3.1 66.2 2.5Q66.9 2 68.2 2Q69.6 2 70.3 2.5Q71 3.1 71 4.2Q71 5.2 70.3 5.8Q69.6 6.4 68.2 6.4ZM73.4 24V14.8L73.4 8.2H77.2L77.2 13.7H77.6Q77.9 11.7 78.6 10.4Q79.3 9.1 80.4 8.4Q81.5 7.8 83.1 7.8Q85.8 7.8 87.2 9.6Q88.5 11.5 88.5 15.4V24H84V15.9Q84 13.7 83.3 12.7Q82.7 11.7 81.4 11.7Q80.3 11.7 79.5 12.4Q78.8 13.1 78.4 14.4Q78 15.7 78 17.5V24ZM98.7 24.4Q96.6 24.4 95.1 23.8Q93.6 23.3 92.6 22.2Q91.5 21.1 91 19.7Q90.5 18.2 90.5 16.4Q90.5 14.6 91 13Q91.5 11.5 92.5 10.3Q93.5 9.1 95 8.4Q96.4 7.8 98.4 7.8Q100.3 7.8 101.7 8.4Q103.1 9.1 104 10.3Q105 11.5 105.3 13.1Q105.7 14.8 105.5 16.9L93.5 17V14.6L102.5 14.4L101.3 15.7Q101.5 14.3 101.2 13.3Q100.8 12.3 100.1 11.8Q99.4 11.4 98.4 11.4Q97.3 11.4 96.5 11.9Q95.7 12.5 95.3 13.6Q94.9 14.7 94.9 16.3Q94.9 18.7 95.9 19.9Q96.9 21.1 98.7 21.1Q99.5 21.1 100 20.8Q100.6 20.6 100.9 20.3Q101.3 19.9 101.4 19.4Q101.6 19 101.7 18.5L105.7 19.1Q105.6 20.1 105.2 21.1Q104.8 22.1 103.9 22.8Q103.1 23.6 101.8 24Q100.5 24.4 98.7 24.4ZM114.4 24.4Q112.8 24.4 111.5 24.1Q110.2 23.8 109.2 23.2Q108.3 22.6 107.7 21.7Q107.2 20.7 107.1 19.5L110.8 18.5Q110.9 19.2 111.4 19.9Q111.8 20.5 112.7 20.8Q113.5 21.1 114.7 21.1Q115.8 21.1 116.6 20.7Q117.3 20.4 117.3 19.6Q117.3 19.1 116.9 18.8Q116.6 18.5 115.8 18.3Q115.1 18.1 113.9 17.8Q112.6 17.5 111.5 17.2Q110.3 16.9 109.3 16.3Q108.4 15.8 107.8 14.9Q107.3 14.1 107.3 12.8Q107.3 11.2 108.1 10.1Q108.9 9 110.5 8.4Q112 7.8 114.1 7.8Q116 7.8 117.5 8.3Q119 8.9 120 10Q120.9 11 121.1 12.7L117.3 13.6Q117.2 12.8 116.8 12.3Q116.4 11.7 115.7 11.4Q115 11.1 114 11.1Q112.8 11.1 112.2 11.5Q111.6 11.9 111.6 12.6Q111.6 13.1 112 13.4Q112.4 13.7 113.2 14Q114 14.2 115.1 14.4Q116.3 14.7 117.4 15Q118.5 15.3 119.5 15.8Q120.4 16.4 121 17.2Q121.5 18.1 121.5 19.4Q121.5 21 120.7 22.1Q119.9 23.2 118.3 23.8Q116.7 24.4 114.4 24.4Z"/></svg>
+        </h1>
         <span>notes and answers, side by side</span>
       </div>
       <div class="toolbar toolbar-main">
@@ -32,8 +53,27 @@
       <div class="toolbar toolbar-actions">
         <button id="new" type="button" class="quiet" title="Start a blank pad (undo brings the text back)">New</button>
         <button id="theme" type="button" title="Theme">◐ Auto</button>
-        <button id="share" type="button" title="Copy a link to this document">Share</button>
-        <button id="help" type="button" class="primary" title="Help (Ctrl+/ or F1)">? Help</button>
+        <div class="menu">
+          <button id="share" type="button" title="Share a link to this document" aria-expanded="false" aria-controls="share-options">Share</button>
+          <div class="menu-options" id="share-options" hidden>
+            <button type="button" data-share="full">Copy link<small>The document travels inside the link, nothing is uploaded</small></button>
+            <button type="button" data-share="short">Copy short link<small>Handy for chats · is.gd or da.gd will store the document</small></button>
+            <div class="share-link" id="share-result" hidden>
+              <input id="share-url" type="text" readonly aria-label="Link">
+              <button id="share-send" type="button" class="primary" hidden>Send…</button>
+            </div>
+          </div>
+        </div>
+        <div class="menu">
+          <button id="export" type="button" title="Export this document with its answers" aria-expanded="false" aria-controls="export-options">Export</button>
+          <div class="menu-options" id="export-options" hidden>
+            <button type="button" data-export="pdf">PDF or print<small>Pick “Save as PDF” in the print window</small></button>
+            <button type="button" data-export="png">Image (PNG)<small>Ready to send in a chat</small></button>
+            <button type="button" data-export="copy">Copy with answers<small>Text for chats, a table for documents and sheets</small></button>
+            <button type="button" data-export="csv">Spreadsheet (CSV)<small>Excel, Google Sheets, Numbers</small></button>
+          </div>
+        </div>
+        <button id="help" type="button" class="primary" aria-label="Help" title="Help (Ctrl+/ or F1)">?<span class="wide"> Help</span></button>
       </div>
     </header>
 
@@ -70,11 +110,17 @@
     </footer>
   </main>
 
+  <div class="suggestions" id="suggestions" role="listbox" aria-label="Suggestions" hidden></div>
+
+  <!-- Filled right before printing; the only thing on paper. -->
+  <div class="print-sheet light" id="print-sheet"></div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <dialog id="help-dialog">
     <div class="help-header">
-      <h2>Numbr help</h2>
+      <h2>CalcLines help</h2>
+      <button id="install" type="button" hidden>Install app</button>
       <button id="help-close" type="button">Close <kbd>Esc</kbd></button>
     </div>
     <div class="help-body">
@@ -84,12 +130,14 @@
         <a href="#h-operators">Operators</a>
         <a href="#h-percent">Percentages</a>
         <a href="#h-currencies">Currencies</a>
+        <a href="#h-units">Units</a>
         <a href="#h-variables">Variables</a>
         <a href="#h-references">References</a>
         <a href="#h-aggregates">Aggregates</a>
         <a href="#h-functions">Functions</a>
         <a href="#h-datetime">Date &amp; time</a>
         <a href="#h-shortcuts">Shortcuts</a>
+        <a href="#h-install">Install &amp; privacy</a>
       </nav>
 
       <h3 id="h-basics">Basics</h3>
@@ -133,8 +181,22 @@
       </table>
 
       <h3 id="h-currencies">Currencies</h3>
-      <p>Use symbols (<code>$</code>, <code>€</code>, <code>£</code>, <code>¥</code>, <code>₽</code>, <code>₩</code>), words (<code>dollars</code>, <code>euros</code>) or ISO codes (<code>USD</code>, <code>BRL</code>, <code>BTC</code>). Convert with <code>in</code> or <code>to</code>: <code>20 CAD in USD</code>, <code>$100 + 50 EUR</code>, <code>1 btc in usd</code>.</p>
-      <p class="note">The playground ships with fixed sample exchange rates for a handful of currencies (USD, EUR, GBP, RUB, THB, BTC, ETH). Other codes are recognised but cannot be converted.</p>
+      <p>Use symbols (<code>R$</code>, <code>$</code>, <code>€</code>, <code>£</code>, <code>¥</code>, <code>₽</code>, <code>₩</code>), words (<code>dollars</code>, <code>euros</code>, <code>reais</code>) or ISO codes (<code>USD</code>, <code>BRL</code>, <code>BTC</code>). Convert with <code>in</code> or <code>to</code>: <code>20 CAD in USD</code>, <code>$100 + 50 EUR</code>, <code>1 btc in usd</code>.</p>
+      <p class="note">Exchange rates are updated once a day and kept for offline use. <span id="rates-info"></span> They are mid-market averages: banks and cards charge more.</p>
+
+      <h3 id="h-units">Units</h3>
+      <p>Write the unit after the number and convert with <code>in</code> or <code>to</code>. Mixed units are converted to the first one.<button class="try" data-mode="numbers" data-example="5 km in miles&#10;2 kg + 300 g&#10;180 C in F&#10;3 m * 4 m">try</button></p>
+      <table>
+        <tr><th>Kind</th><th>Units</th></tr>
+        <tr><td>Length</td><td><code>mm</code> <code>cm</code> <code>m</code> <code>km</code> <code>inches</code> <code>ft</code> <code>yd</code> <code>mi</code></td></tr>
+        <tr><td>Area</td><td><code>cm2</code> <code>m2</code> <code>km2</code> <code>ft2</code> <code>ha</code> <code>acre</code> · <code>3 m * 4 m</code> → 12 m²</td></tr>
+        <tr><td>Volume</td><td><code>ml</code> <code>l</code> <code>m3</code> <code>tsp</code> <code>tbsp</code> <code>cup</code> <code>pint</code> <code>gal</code> (US measures)</td></tr>
+        <tr><td>Weight</td><td><code>mg</code> <code>g</code> <code>kg</code> <code>t</code> <code>oz</code> <code>lb</code></td></tr>
+        <tr><td>Temperature</td><td><code>C</code> <code>F</code> <code>K</code></td></tr>
+        <tr><td>Speed</td><td><code>km/h</code> <code>m/s</code> <code>mph</code> <code>knots</code></td></tr>
+        <tr><td>Data</td><td><code>B</code> <code>KB</code> <code>MB</code> <code>GB</code> <code>TB</code>, and <code>KiB</code> <code>MiB</code> <code>GiB</code></td></tr>
+      </table>
+      <p class="note">Names work too, in English or Portuguese: <code>10 miles</code>, <code>10 milhas</code>.</p>
 
       <h3 id="h-variables">Variables</h3>
       <p>Assign with <code>=</code>. Names are case-insensitive and may contain spaces and digits.</p>
@@ -203,6 +265,14 @@
       <h4>Durations</h4>
       <p>A number followed by a unit. Several can be chained: <code>1 hour 30 minutes</code>, <code>2h 15m</code>. Units (English or Portuguese, singular or plural): <code>seconds</code>/<code>s</code>/<code>secs</code>/<code>segundos</code>, <code>minutes</code>/<code>m</code>/<code>min</code>, <code>hours</code>/<code>h</code>, <code>days</code>/<code>d</code>, <code>weeks</code>/<code>w</code>, <code>months</code>/<code>mo</code>, <code>years</code>/<code>y</code>.</p>
 
+      <h4>Business days</h4>
+      <table>
+        <tr><th>Expression</th><th>Result</th></tr>
+        <tr><td><code>today + 10 business days</code></td><td>Also <code>working days</code>, <code>workdays</code> and <code>dias úteis</code>.<button class="try" data-mode="datetime" data-example="today + 10 business days&#10;prev - today in business days">try</button></td></tr>
+        <tr><td><code>30/09/2026 - 15/09/2026 in business days</code></td><td>11 business days (the first date is not counted)</td></tr>
+      </table>
+      <p class="note">Only Saturdays and Sundays are skipped. Holidays are counted as business days.</p>
+
       <h4>Operations</h4>
       <table>
         <tr><th>Expression</th><th>Result</th></tr>
@@ -229,12 +299,21 @@
         <tr><td><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>/</kbd> or <kbd>F1</kbd></td><td>Open or close this help.</td></tr>
         <tr><td><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Z</kbd>, <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>Z</kbd></td><td>Undo and redo.</td></tr>
         <tr><td><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>M</kbd></td><td>Switch between Numbers and Date &amp; time modes.</td></tr>
-        <tr><td><kbd>Tab</kbd></td><td>Insert two spaces.</td></tr>
+        <tr><td><kbd>Tab</kbd></td><td>Accept the suggestion shown under the caret, or insert two spaces. <kbd>↑</kbd> <kbd>↓</kbd> choose another one, <kbd>Esc</kbd> hides them.</td></tr>
         <tr><td>Click an answer</td><td>Copy it. Pasting it back into the editor inserts a <code>lineN</code> reference that follows the answer; pasting elsewhere gives the plain value.</td></tr>
         <tr><td>New</td><td>Clear the current mode's pad and start blank. Undo brings the text back.</td></tr>
-        <tr><td>Share</td><td>Copy a link that contains the whole document, mode and format.</td></tr>
+        <tr><td>Share → Copy link</td><td>Copy a link that contains the whole document, mode and format.</td></tr>
+        <tr><td>Share → Copy short link</td><td>The same link shortened by <code>is.gd</code> or <code>da.gd</code>. The service stores the document and anyone with the short link can open it, so avoid it for private content.</td></tr>
+        <tr><td>Export → PDF or print</td><td>Print the document with its answers, or save it as PDF from the print window. <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd> does the same.</td></tr>
+        <tr><td>Export → Image (PNG)</td><td>Send the document as a picture, or download it.</td></tr>
+        <tr><td>Export → Copy with answers</td><td>Copy every line and its answer: plain text in chats, a table in documents and spreadsheets.</td></tr>
+        <tr><td>Export → Spreadsheet (CSV)</td><td>Download lines, answers and plain values. Separators follow the Format setting.</td></tr>
       </table>
-      <p class="note">Documents, mode, format and theme are saved in your browser (localStorage). Nothing leaves your machine.</p>
+      
+      <h3 id="h-install">Install &amp; privacy</h3>
+      <p>CalcLines works offline and can be installed like an app: use <strong>Install app</strong> above when it is shown, or the browser menu. On iPhone and iPad: Share → Add to Home Screen.</p>
+      <p>Documents and settings are saved only in your browser. The app downloads exchange rates, but never sends what you write, unless you ask for a short link.</p>
+      <p class="note">CalcLines is based on <a href="https://github.com/antonmedv/numbr" target="_blank" rel="noopener">Numbr</a>, by Anton Medvedev (MIT).</p>
     </div>
   </dialog>
 
